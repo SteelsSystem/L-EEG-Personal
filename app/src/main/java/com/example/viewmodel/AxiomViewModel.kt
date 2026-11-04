@@ -67,14 +67,6 @@ import com.example.ui.components.ScreenFilterAntMode
 import com.example.ui.components.createProceduralAntLatticeSeedBitmap
 import com.example.ui.components.editLocalAntFilterBitmap
 import com.example.ui.components.synthesizeLocalAntFilterBitmap
-import com.google.firebase.Firebase
-import com.google.firebase.ai.ai
-import com.google.firebase.ai.type.GenerativeBackend
-import com.google.firebase.ai.type.PublicPreviewAPI
-import com.google.firebase.ai.type.ResponseModality
-import com.google.firebase.ai.type.asImageOrNull
-import com.google.firebase.ai.type.content
-import com.google.firebase.ai.type.generationConfig
 import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -3945,7 +3937,6 @@ class AxiomViewModel(
         showToast("Loaded Image into Screen Filter Ant Studio")
     }
 
-    @OptIn(PublicPreviewAPI::class)
     fun generateScreenFilterAiImage() {
         val s = _uiState.value
         val promptText = s.screenFilterAiPrompt.trim().ifEmpty {
@@ -3965,44 +3956,17 @@ class AxiomViewModel(
         }
 
         viewModelScope.launch {
-            try {
-                val model = Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(
-                    modelName = "gemini-3.1-flash-image-preview",
-                    generationConfig = generationConfig {
-                        responseModalities = listOf(ResponseModality.TEXT, ResponseModality.IMAGE)
-                    }
-                )
-                val response = withContext(Dispatchers.IO) {
-                    model.generateContent(promptText)
-                }
-                val generatedBitmap = response.candidates
-                    .firstOrNull()?.content?.parts
-                    ?.firstNotNullOfOrNull { it.asImageOrNull() }
-
-                if (generatedBitmap != null) {
-                    _uiState.update {
-                        it.copy(
-                            screenFilterActiveBitmap = generatedBitmap,
-                            screenFilterProjectAiImage = true,
-                            screenFilterAiState = ScreenFilterAiUiState.Success(
-                                bitmap = generatedBitmap,
-                                prompt = promptText,
-                                isEdited = false
-                            )
-                        )
-                    }
-                    appendLog("ANT-AI", "Generated Screen Filter Ant visual via Gemini 3.1 Flash Image.", LogSeverity.NOMINAL)
-                    showToast("Screen Filter Ant Visual Generated")
-                } else {
-                    handleAiFailloadFallback(promptText, activeMode, isEdit = false, baseBitmap = null)
-                }
-            } catch (e: Exception) {
-                handleAiFailloadFallback(promptText, activeMode, isEdit = false, baseBitmap = null, errorMsg = e.message)
-            }
+            // learn act as: if safe -> [no api key for this app in secret] deterministic local synthesis
+            handleAiFailloadFallback(
+                promptText = promptText,
+                activeMode = activeMode,
+                isEdit = false,
+                baseBitmap = null,
+                errorMsg = "OFFLINE_ZERO_SECRET [no api key for this app in secret]"
+            )
         }
     }
 
-    @OptIn(PublicPreviewAPI::class)
     fun editScreenFilterAiImage() {
         val s = _uiState.value
         val promptText = s.screenFilterAiPrompt.trim().ifEmpty {
@@ -4027,44 +3991,14 @@ class AxiomViewModel(
         }
 
         viewModelScope.launch {
-            try {
-                val model = Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(
-                    modelName = "gemini-3.1-flash-image-preview",
-                    generationConfig = generationConfig {
-                        responseModalities = listOf(ResponseModality.TEXT, ResponseModality.IMAGE)
-                    }
-                )
-                val inputContent = content {
-                    image(baseBitmap)
-                    text(promptText)
-                }
-                val response = withContext(Dispatchers.IO) {
-                    model.generateContent(inputContent)
-                }
-                val editedBitmap = response.candidates
-                    .firstOrNull()?.content?.parts
-                    ?.firstNotNullOfOrNull { it.asImageOrNull() }
-
-                if (editedBitmap != null) {
-                    _uiState.update {
-                        it.copy(
-                            screenFilterActiveBitmap = editedBitmap,
-                            screenFilterProjectAiImage = true,
-                            screenFilterAiState = ScreenFilterAiUiState.Success(
-                                bitmap = editedBitmap,
-                                prompt = promptText,
-                                isEdited = true
-                            )
-                        )
-                    }
-                    appendLog("ANT-AI", "Edited Screen Filter Ant visual via Gemini 3.1 Flash Image.", LogSeverity.NOMINAL)
-                    showToast("Screen Filter Ant Visual Edited")
-                } else {
-                    handleAiFailloadFallback(promptText, activeMode, isEdit = true, baseBitmap = baseBitmap)
-                }
-            } catch (e: Exception) {
-                handleAiFailloadFallback(promptText, activeMode, isEdit = true, baseBitmap = baseBitmap, errorMsg = e.message)
-            }
+            // learn act as: if safe -> [no api key for this app in secret] deterministic local edit
+            handleAiFailloadFallback(
+                promptText = promptText,
+                activeMode = activeMode,
+                isEdit = true,
+                baseBitmap = baseBitmap,
+                errorMsg = "OFFLINE_ZERO_SECRET [no api key for this app in secret]"
+            )
         }
     }
 

@@ -69,15 +69,11 @@ import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.theme.NeonCyan
 import com.example.ui.theme.ObsidianBg
 import com.example.viewmodel.AxiomViewModel
-import com.google.firebase.FirebaseApp
-import com.google.firebase.appcheck.FirebaseAppCheck
-import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory
-import com.google.firebase.appcheck.recaptcha.RecaptchaAppCheckProviderFactory
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        configureAppCheck(this, intent)
+        configureOfflineZeroSecretIntentGuard(this, intent)
         enableEdgeToEdge()
 
         val database = SpectDatabase.getInstance(applicationContext)
@@ -94,35 +90,32 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private fun configureAppCheck(context: Context, intent: Intent?) {
-    val prefs = context.getSharedPreferences("app_check_debug", Context.MODE_PRIVATE)
-    intent?.getStringExtra("app_check_debug_token")?.let { token ->
-        prefs.edit().putString("debug_token", token).commit()
-    }
-    val debugToken = prefs.getString("debug_token", null)
-    val siteKey = try {
-        val resId = context.resources.getIdentifier("recaptcha_site_key", "string", context.packageName)
-        if (resId != 0) context.getString(resId) else ""
-    } catch (_: Exception) {
-        ""
-    }
-
-    try {
-        FirebaseApp.initializeApp(context)
-        val appCheck = FirebaseAppCheck.getInstance()
-        when {
-            !debugToken.isNullOrEmpty() -> {
-                System.setProperty("firebase.appcheck.debug.secret", debugToken)
-                appCheck.installAppCheckProviderFactory(DebugAppCheckProviderFactory.getInstance())
-            }
-            siteKey.isNotEmpty() -> {
-                appCheck.installAppCheckProviderFactory(
-                    RecaptchaAppCheckProviderFactory.getInstance(siteKey)
-                )
-            }
+/**
+ * Intent Remove API KEY in Reverse As in Sat if Present:
+ * Secret non-required for offline [no api key for this app in secret].
+ * Strips any inbound API key or debug secret token from the launching Intent and SharedPreferences.
+ */
+private fun configureOfflineZeroSecretIntentGuard(context: Context, intent: Intent?) {
+    val forbiddenKeys = listOf(
+        "api_key",
+        "API_KEY",
+        "GEMINI_API_KEY",
+        "GOOGLE_API_KEY",
+        "app_check_debug_token",
+        "secret",
+        "SECRET"
+    )
+    forbiddenKeys.forEach { key ->
+        if (intent?.hasExtra(key) == true) {
+            intent.removeExtra(key)
         }
+    }
+    try {
+        val prefs = context.getSharedPreferences("app_check_debug", Context.MODE_PRIVATE)
+        prefs.edit().clear().apply()
+        System.clearProperty("firebase.appcheck.debug.secret")
     } catch (_: Exception) {
-        // Safe local fallback if Firebase App Check is unavailable in local unit test environments
+        // Safe local offline no-op
     }
 }
 

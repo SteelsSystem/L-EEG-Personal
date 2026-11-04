@@ -1047,6 +1047,87 @@ fun ModularStackAndLicensingCard(
                         color = NeonGreen
                     )
                 }
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                // Minimal Deploy Struct Instruction SET · [no api key for this app in secret] · Verify:integrity_safe · Unicirc wrap&update "Restart" - check
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(ObsidianBg.copy(alpha = 0.96f))
+                        .border(1.dp, NeonGreen.copy(alpha = 0.70f), RoundedCornerShape(4.dp))
+                        .clickable {
+                            clipboard.setText(
+                                AnnotatedString("${lex.stateCoreVerifyIntegritySafe} // ${lex.intentRemoveApiKeyReverseSatRule} // ${lex.unicircWrapUpdateRestartCheck}")
+                            )
+                            onCopyToast("Copied Minimal Deploy Struct Instruction SET & Verify:integrity_safe")
+                            onApplyForensicRevisionOverride()
+                        }
+                        .padding(horizontal = 6.dp, vertical = 4.dp)
+                        .testTag("panel_minimal_deploy_struct_instruction_set")
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "STRUCT INSTRUCTION SET: ${lex.stateCoreVerifyIntegritySafe}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = NeonGreen,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 6.8.sp
+                            )
+                            Text(
+                                text = "${lex.intentRemoveApiKeyReverseSatRule}\n${lex.learnActAsIfSafeRule} • ${lex.unicircWrapUpdateRestartCheck}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = NeonCyan,
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 6.2.sp
+                            )
+                        }
+                        StatusBadge(
+                            text = "Verify:integrity_safe",
+                            color = NeonGreen
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(3.dp))
+                    lex.minimalDeployStructInstructionSet.forEach { isa ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 1.dp)
+                                .clip(RoundedCornerShape(3.dp))
+                                .background(ObsidianBg.copy(alpha = 0.85f))
+                                .border(1.dp, SlateBorder, RoundedCornerShape(3.dp))
+                                .padding(horizontal = 5.dp, vertical = 2.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "[${isa.opcode}:${isa.mnemonic}] ${isa.structRule}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = NeonAmber,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 6.5.sp
+                                )
+                                Text(
+                                    text = isa.verificationOutcome,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = TextSecondary,
+                                    fontSize = 6.2.sp
+                                )
+                            }
+                            StatusBadge(
+                                text = isa.integritySealShort.take(6),
+                                color = NeonGreen
+                            )
+                        }
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(6.dp))

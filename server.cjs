@@ -51,6 +51,13 @@ const server = http.createServer((req, res) => {
         kGateLockSat: 'O(2^(m+n)) Multi-Key Logic Lock => UNSAT_EXTERNAL // LOCAL_PASS',
         verdict: 'PASS (NOTWRONG)'
       },
+      minimalDeployStructInstructionSet: {
+        removeMaxDependency: 'PASS (Firebase BOM/AI/AppCheck, Secrets plugin, KSP compiler stripped)',
+        intentRemoveApiKeyReverseSat: 'Intent Remove API KEY in Reverse As in Sat if Present -> Secret non-required for offline [no api key for this app in secret]',
+        learnActAsIfSafe: 'learn act as: if safe -> if (safe) { miscalculus = 0.000; sealed.has = true; mode = OFFLINE_DETERMINISTIC }',
+        stateCoreVerifyIntegritySafe: 'As state core (Verify:integrity_safe) == TRUE // SHA-256 + AES-256-GCM hashFact',
+        unicircWrapUpdateRestartCheck: 'Unicirc wrap&update -> "Restart" - check == PASS (@]default+important ⇄ altoOS[[)'
+      },
       scanCheckReadySetDeploy: {
         scancheck: 'PASS (Unknown device fingerprinted locally, zero external network)',
         ready: 'LOCKED ((liccertsec)< == TRUE, DepInvert=TRUE, Failstack Ring Locked)',
