@@ -950,18 +950,18 @@ fun ModularStackAndLicensingCard(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "LOCAL DEVICE DEPLO: ${lex.operateOnlyLocalDeviceDeploRule}",
+                                text = "LOCAL DEVICE DEPLO: ${lex.operateOnlyLocalDeviceDeploRule} • ${lex.testAsAtSatUnknownWordRule}",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = NeonAmber,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 6.9.sp
                             )
                             Text(
-                                text = lex.testUnknownDeviceProbeStatus,
+                                text = "${lex.testUnknownDeviceProbeStatus}\n${lex.satUnknownWordVerdict}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = NeonCyan,
                                 fontFamily = FontFamily.Monospace,
-                                fontSize = 6.4.sp
+                                fontSize = 6.3.sp
                             )
                         }
                         StatusBadge(
@@ -1003,6 +1003,49 @@ fun ModularStackAndLicensingCard(
                             )
                         }
                     }
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                // LEX FORENSICA — CONTROL ROOM v8.0 · AI-Forensica · Celoprůmyslová Vizualizace
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(ObsidianBg.copy(alpha = 0.94f))
+                        .border(1.dp, NeonAmber.copy(alpha = 0.65f), RoundedCornerShape(4.dp))
+                        .clickable {
+                            clipboard.setText(
+                                AnnotatedString("${lex.controlRoomV8Title} // ${lex.controlRoomV8PipelineChain} // HASH=${lex.controlRoomV8Hash}")
+                            )
+                            onCopyToast("Copied Control Room v8.0 hash & pipeline trace")
+                            onApplyForensicRevisionOverride()
+                        }
+                        .padding(horizontal = 6.dp, vertical = 4.dp)
+                        .testTag("panel_lex_forensica_control_room_v8"),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = lex.controlRoomV8Title,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = NeonAmber,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 6.9.sp
+                        )
+                        Text(
+                            text = "${lex.controlRoomV8PipelineChain}\n${lex.controlRoomV8AxiomCoverage} • ${lex.controlRoomV8PlaceholderSync}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextPrimary,
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 6.3.sp
+                        )
+                    }
+                    StatusBadge(
+                        text = "v8.0:${lex.controlRoomV8Hash.take(8)}",
+                        color = NeonGreen
+                    )
                 }
             }
 

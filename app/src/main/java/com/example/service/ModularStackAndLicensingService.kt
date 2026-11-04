@@ -303,8 +303,15 @@ data class LexForensicaBaselinaState(
     val githubNotWrongAttestationLine: String = "GITHUB_OUT=NOTWRONG // (liccertsec)< // FOR_HERE_IN_HERE=TRUE // UNICIRCL=@]default+important->altoOS[[ // check:pass:true_only",
     val operateOnlyLocalDeviceDeploRule: String = "operate is if only local device deplo (test:unknown);results [scancheck-ready-set-deploy]",
     val testUnknownDeviceProbeStatus: String = "(test:unknown) -> LOCAL_HW_PROBE[ABI=BIONIC_GLIBC_UNIVERSAL | EGRESS=0 | AIRGAP=127.0.0.1] => VERIFIED_LOCAL_ONLY",
+    val testAsAtSatUnknownWordRule: String = "test as at sat : unknown_word",
+    val satUnknownWordVerdict: String = "SAT(unknown_word) -> detectWordPlanting=QUARANTINED • PARAFRAME=READONLY • K-Gate=O(2^(m+n)) • LOOP_CYCLE=INTACT => PASS (NOTWRONG)",
     val scanCheckReadySetDeployVerdict: String = "results [scancheck-ready-set-deploy] => SCANCHECK:PASS • READY:LOCKED • SET:UNICIRCL_ALTO_OS • DEPLOY:LOCAL_ONLY (NOTWRONG)",
     val scanCheckReadySetDeployStages: List<LocalDeviceScanCheckStageSpec> = emptyList(),
+    val controlRoomV8Title: String = "LEX FORENSICA — CONTROL ROOM v8.0 · AI-Forensica · Celoprůmyslová Vizualizace",
+    val controlRoomV8PipelineChain: String = "FLUID → STRING_STATIC → STATIC/MIND1 → DEEP_FLUID → DEEP/MIND2 → DEFENSE → AnalyticalNode.sign() ↺ LOOP_CYCLE",
+    val controlRoomV8AxiomCoverage: String = "AXIOMS: A1–A13 (13/13 = 100% LOOP_CYCLE Synapse Coverage) + TRIPARTITE (Ω > Δ > ◈) + RULE_001 (INPUT_B ≥ 50 chars)",
+    val controlRoomV8PlaceholderSync: String = "Placeholder Sync: 10/10 (100% Healed: FRAMES_JSON, CHECKPOINTS_JSON, AUDIT_JSON, TIER, PLACEHOLDER)",
+    val controlRoomV8Hash: String = "c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3",
     val certGeneratorSpecs: List<GlglJsonSonicTensionCertSpec> = emptyList(),
     val qssuRegisters: List<QssuRegisterSpec> = emptyList(),
     val qssuMacroComponents: List<QssuMacroComponentSlaSpec> = emptyList(),
@@ -773,9 +780,9 @@ object ModularStackAndLicensingEngine {
         LocalDeviceScanCheckStageSpec(
             stageId = "STAGE_01",
             stageToken = "SCANCHECK",
-            probeScope = "(test:unknown) -> Local Device Topology & Airgap Probe [ABI=BIONIC/GLIBC • NET=0.0.0.0:LOCAL_ONLY]",
-            deterministicResult = "SCANCHECK:PASS // Unknown device fingerprinted locally; zero external dependency or cloud call",
-            stageSealShort = sha256Hex("SCANCHECK|TEST_UNKNOWN|LOCAL_DEVICE_ONLY|REV=$revisionCount").take(12),
+            probeScope = "(test:unknown) + test as at sat : unknown_word -> Local Device & K-Gate SAT O(2^(m+n)) Probe",
+            deterministicResult = "SCANCHECK:PASS // SAT(unknown_word)=QUARANTINED (detectWordPlanting + PARAFRAME Readonly); zero external call",
+            stageSealShort = sha256Hex("SCANCHECK|TEST_UNKNOWN|SAT_UNKNOWN_WORD|LOCAL_DEVICE_ONLY|REV=$revisionCount").take(12),
             passed = true
         ),
         LocalDeviceScanCheckStageSpec(

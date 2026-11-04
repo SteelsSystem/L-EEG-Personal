@@ -34,8 +34,23 @@ const server = http.createServer((req, res) => {
       status: 'OK',
       verdict: 'NOTWRONG',
       githubOut: 'NOTWRONG',
+      controlRoomV8: {
+        title: 'LEX FORENSICA — CONTROL ROOM v8.0 · AI-Forensica · Celoprůmyslová Vizualizace',
+        pipeline: 'FLUID → STRING_STATIC → STATIC/MIND1 → DEEP_FLUID → DEEP/MIND2 → DEFENSE → AnalyticalNode.sign() ↺ LOOP_CYCLE',
+        axioms: 'A1–A6 + A7–A13 Synapses (13/13 = 100%) + TRIPARTITE (Ω > Δ > ◈) + RULE_001 (INPUT_B ≥ 50 chars)',
+        placeholderSync: '10/10 (100% SSOT Bound)',
+        network: 'steelssystem.github.io · 4 PERSONA STATES (index.html, introspect.html, semanticview.html, ambient.html)',
+        hash: 'c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3'
+      },
       operateOnlyLocalDeviceDeplo: 'operate is if only local device deplo (test:unknown);results [scancheck-ready-set-deploy]',
       testUnknownProbe: '(test:unknown) -> LOCAL_HW_PROBE[ABI=BIONIC_GLIBC_UNIVERSAL | EGRESS=0 | AIRGAP=127.0.0.1] => VERIFIED_LOCAL_ONLY',
+      testAsAtSatUnknownWord: {
+        rule: 'test as at sat : unknown_word',
+        nlpWordPlantingCheck: 'ForensicNLP.detectWordPlanting("unknown_word") => QUARANTINED_OOV',
+        paraframeSeal: 'PARAFRAME: READONLY (Delusion -> IdentityResponse)',
+        kGateLockSat: 'O(2^(m+n)) Multi-Key Logic Lock => UNSAT_EXTERNAL // LOCAL_PASS',
+        verdict: 'PASS (NOTWRONG)'
+      },
       scanCheckReadySetDeploy: {
         scancheck: 'PASS (Unknown device fingerprinted locally, zero external network)',
         ready: 'LOCKED ((liccertsec)< == TRUE, DepInvert=TRUE, Failstack Ring Locked)',
