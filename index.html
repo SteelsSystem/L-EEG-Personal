@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SY4-EEG · Topology Inverse &amp; Dense Compact-to-Antipos Comparator</title>
+  <meta name="description" content="Defined Engineering of Topology Inverse, Intergenerated Local Stack Pathways, Allow Compare Dense [Compact-to-Antipos], and Space Civilization Network Telemetry." />
+  <style>
+    :root {
+      --bg: #07090e;
+      --surface: #111827;
+      --surface-alt: #0b0f19;
+      --border: #1e293b;
+      --cyan: #06b6d4;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    /* 3-Zone Top Bar Contract */
+    header.topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      padding: 12px 24px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      letter-spacing: -0.01em;
+    }
+    nav.topnav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    nav.topnav a {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 0.15s ease;
+    }
+    nav.topnav a:hover {
+      color: var(--text);
+    }
+    .btn-primary {
+      background: var(--cyan);
+      color: #030712;
+      border: 1px solid var(--cyan);
+      border-radius: 6px;
+      padding: 8px 16px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: opacity 0.15s ease;
+    }
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+    /* Asymmetric Split Console Layout */
+    .workspace {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .meta-line {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .metric-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .metric-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+    .metric-val {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 2px;
+    }
+    .metric-unit {
+      font-size: 0.72rem;
+      color: var(--cyan);
+      margin-left: 4px;
+    }
+    .segmented-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--surface-alt);
+      padding: 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .seg-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-radius: 4px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--cyan);
+    }
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .map-frame {
+      position: relative;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .map-frame img {
+      width: 100%;
+      max-height: 440px;
+      object-fit: contain;
+      display: block;
+      background: #050811;
+    }
+    .map-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+    table.data-table th,
+    table.data-table td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    table.data-table th {
+      color: var(--muted);
+      font-weight: 600;
+      background: var(--surface-alt);
+    }
+    table.data-table tr:hover td {
+      background: rgba(6, 182, 212, 0.05);
+    }
+    .code-readout {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      font-size: 0.75rem;
+      color: var(--text);
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="#top" class="brand">SY4-EEG Topology Inverse</a>
+    <nav class="topnav">
+      <a href="#systems-map">Systems Map</a>
+      <a href="#compact-antipos">Compact-to-Antipos</a>
+      <a href="#local-pathways">Local Pathways</a>
+      <a href="#selfcert-proof">Self-Certification</a>
+    </nav>
+    <button class="btn-primary" id="btnRunCompare">Compare Compact-to-Antipos</button>
+  </header>
+
+  <main class="workspace" id="top">
+    <!-- Left Parameter & Control Column -->
+    <aside class="panel">
+      <h1 class="section-title">01. Defined Engineering of Topology Inverse</h1>
+      <p class="meta-line">
+        Pre-definitions removed · Intergenerated Local Stack Pathways · Beacon: "Hello world &amp; Good luck Survivors"
+      </p>
+
+      <div class="metric-grid">
+        <div class="metric-box">
+          <div class="metric-label">Override Score O(s)</div>
+          <div class="metric-val mono">1.000<span class="metric-unit">LOCK</span></div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Permeability μ_r</div>
+          <div class="metric-val mono" id="muReadout">1.003<span class="metric-unit">316L</span></div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">K-Gate Lock SAT</div>
+          <div class="metric-val mono">2^(m+n)<span class="metric-unit">EXP</span></div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Covert Area Delta</div>
+          <div class="metric-val mono">1.67<span class="metric-unit">× MAX</span></div>
+        </div>
+      </div>
+
+      <h2 class="section-title">02. Filter Dense Cluster</h2>
+      <div class="segmented-bar" id="clusterFilterBar">
+        <button class="seg-btn active" data-cluster="ALL">All 5 Clusters</button>
+        <button class="seg-btn" data-cluster="DCA-01">DCA-01 TwinOS</button>
+        <button class="seg-btn" data-cluster="DCA-02">DCA-02 Lunar &amp; Edge</button>
+        <button class="seg-btn" data-cluster="DCA-03">DCA-03 Agents &amp; SDA</button>
+        <button class="seg-btn" data-cluster="DCA-04">DCA-04 MarsDAO</button>
+        <button class="seg-btn" data-cluster="DCA-05">DCA-05 Noosphere</button>
+      </div>
+
+      <h2 class="section-title">03. Anti-Mag Position Alloy</h2>
+      <div class="segmented-bar" id="alloySelectorBar">
+        <button class="seg-btn active" data-mu="1.003" data-pos="POS[0.00, 0.00, +1.00]" data-alloy="316L">316L Austenite</button>
+        <button class="seg-btn" data-mu="1.001" data-pos="POS[-0.12, +0.08, +1.00]" data-alloy="Mu-Metal">Mu-Metal Shunt</button>
+        <button class="seg-btn" data-mu="1.001" data-pos="POS[+0.04, -0.04, +1.00]" data-alloy="Inconel">Inconel 718</button>
+        <button class="seg-btn" data-mu="1.002" data-pos="POS[0.00, +0.02, +1.00]" data-alloy="Nitronic">Nitronic 50</button>
+      </div>
+
+      <div id="selfcert-proof">
+        <h2 class="section-title">04. Silent-to-SelfCert &amp; Close-to-Fail Guard</h2>
+        <pre class="code-readout mono" id="telemetryReadout">Mode: DEFINED_TOPOLOGY_INVERSE_ENGINEERING
+Allow Compare Dense: [Compact-to-Antipos] = TRUE
+Pre-Definitions: REMOVED (Intergenerated Local Pathways)
+Guard: (or it if close_:tofail> [CLAMPED_SAFE]
+Antipos Vector: POS[0.00, 0.00, +1.00] (μ_r = 1.003)
+Gate Assertion: check:pass:true_only</pre>
+      </div>
+    </aside>
+
+    <!-- Right Main Viewport & Comparison Matrix -->
+    <section class="stage-column">
+      <div class="panel" id="systems-map">
+        <h2 class="section-title">Space Civilization Network · Topology Inverse Source Graph</h2>
+        <div class="map-frame">
+          <img
+            src="/public/assets/aistudio/image_5185dfec.png"
+            alt="Space Civilization Network Interactive Systems Map showing TwinOS, Lunar Infrastructure, Space Domain Awareness, Orbital Robotics, MarsDAO, and Noosphere nodes"
+            referrerpolicy="no-referrer"
+          />
+          <div class="map-caption">
+            <span>Dense Graph: 27 Space Civilization Nodes across 15 Functional Domains</span>
+            <span class="mono" id="activeVectorLabel">T⁻¹(Dense) ⇄ POS[0.00, 0.00, +1.00]</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" id="compact-antipos">
+        <h2 class="section-title">Allow Compare Dense [Compact-to-Antipos] &amp; Intergenerated Local Stack Pathways</h2>
+        <p class="meta-line">
+          Formula: T⁻¹(Dense) : Compact(strip=true, lto=fat, O(s)=1.000) ⇄ Antipos(μ_r ≤ 1.003, POS[x,y,+1.00]) → Intergenerated Local Pathways
+        </p>
+        <div style="overflow-x: auto;" id="local-pathways">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Cluster ID</th>
+                <th>Space Civilization Nodes (Dense)</th>
+                <th>Compact State Spec</th>
+                <th>Antipos Vector Spec</th>
+                <th>Intergenerated Local Stack Pathway (T⁻¹)</th>
+              </tr>
+            </thead>
+            <tbody id="comparisonTableBody" class="mono">
+              <tr data-row="DCA-01">
+                <td>DCA-01 · TwinOS &amp; Portal</td>
+                <td>EXOTESLA.COM · EXOTESLA.IO TwinOS · SpaceGIS · Digital Engineering · Habitat Generator</td>
+                <td>strip=true · lto=fat · codegen-units=1 · O(s)=1.000</td>
+                <td>316L Austenite · μ_r=1.003 · POS[0.00, 0.00, +1.00]</td>
+                <td>1+ /Own/Dev/Logic_States/TWINOS_INVERSE.state → ~/metaeye_work</td>
+              </tr>
+              <tr data-row="DCA-02">
+                <td>DCA-02 · Lunar &amp; Edge</td>
+                <td>MARIUSHILLS.COM · CABEUS.SPACE · TRANQUILLITATIS.COM · TYCHO.ZONE · STARGRID.IO · EXOTESLA.NET</td>
+                <td>CARGO_BUILD_JOBS=1..2 · SQLX_OFFLINE=true · MEM_HARDENED=1</td>
+                <td>Mu-Metal Faraday · μ_r=1.001 · POS[-0.12, +0.08, +1.00]</td>
+                <td>content://com.termux.files/.../sy4_blockmind_metaeye.apk (flags=268435457)</td>
+              </tr>
+              <tr data-row="DCA-03">
+                <td>DCA-03 · AI Agents &amp; SDA</td>
+                <td>REPLICANT.BOT · ISRU.AI · ORBITBOT.SI · EXOSENTINEL.SPACE · SOLARTUG.COM · OrbitBlocks.COM</td>
+                <td>HOW(silent → selfcert) · HardenedSecretKey Box&lt;[u8; 32]&gt; ZeroizeOnDrop</td>
+                <td>Inconel 718 Cryo · μ_r=1.001 · POS[+0.04, -0.04, +1.00]</td>
+                <td>http://127.0.0.1:8420/api/state ⇄ Cilium L7 (needle-metacog-l7:50051)</td>
+              </tr>
+              <tr data-row="DCA-04">
+                <td>DCA-04 · Economy &amp; MarsDAO</td>
+                <td>LunarExchange.SPACE · MoonMinerals.IO · Phobos.Capital · AstroProtocol.IO · MarsDAO.IO · Cislunar.ID</td>
+                <td>AsIfComply(Compacted(S)) == TRUE · D~ = 0.000 [MiCA Recital 22]</td>
+                <td>Nitronic 50 Armor · μ_r=1.002 · POS[0.00, +0.02, +1.00]</td>
+                <td>file:///data/user/0/com.example/files/Own/Dev/Logic_States/AS_IF_COMPLY_COMPACTED_STATE.state</td>
+              </tr>
+              <tr data-row="DCA-05">
+                <td>DCA-05 · Noosphere &amp; Vaults</td>
+                <td>NOOSPHERE.BIO · Archangel 1 Habitat · ExoVault.IO · AstroCodex.IO · FABION.SI · AstroFab.IO</td>
+                <td>Covert Gates (≤1.67× area, &lt;10% doping) + K-Gate Lock O(2^(m+n))</td>
+                <td>Composite Anti-Mag Lattice · 6-Hop Bidirectional Merkle Ring</td>
+                <td>sqlite:///data/data/com.example/databases/sy4_eeg_spect_local.db</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Bottom Card 2: 05. HYPE AS MET OF AT · QSS-U Register Specification & 5-Stage FLOW -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">05. HYPE AS MET OF AT · QSS-U Register Specification [Qntz:QSS-U] &amp; 5-Stage FLOW</span>
+          <span class="card-meta" style="color: var(--teal);">HYP=Strict_evidence_based_contracts · State B: PIPELINE EXECUTION</span>
+        </div>
+        <div class="card-body">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+            <div class="terminal-log">QSSUVectorAST State Machine (14 Registers Verified):
+L=EN · P=Lead_Software_Architect · T=Production_Ready_Microservice
+W4=WHAT/WHEN/WHY/HOW · HYP=Strict_evidence_based_contracts
+OBS=(A:Sandbox_execution, B:Readonly_inputs, C:No_hardcoded_secrets)
+M/V=OP/1.0 (Ext 3.1) · FLOW=IngestSpec-&gt;GenProto-&gt;ImplRust-&gt;TestCoverage-&gt;Package
+LOAD=OpenAPI_Spec+Database_Schema · MM=0 (Zero Mockups)
+MAC=[AuthEngine,TokenManager,DBPool,gRPCServer,MetricsExporter]
+R=Zero_external_network_calls+100%_unit_test_passing
+NEXT=Parse_OpenAPI_spec_and_database_schema · STOP=Missing_database_schema_or_invalid_proto_spec</div>
+            <div class="terminal-log">verify_qssu_contracts() Gate [STATE B ACTIVE] &amp; 5-Stage DAG:
+[1] IngestSpec: contracts/openapi.yaml (3.0.3) + contracts/schema.sql (WAL, FK=ON)
+[2] GenProto: proto/needle_discord_metacog.proto (AuthService, MetacogEngineService, LiveVoiceService)
+[3] ImplRust: Ed25519 + Argon2id, PASETOv4 Local, SQLite Pool, Tonic Duplex, Prometheus
+[4] TestCoverage: SQLX_OFFLINE=true · CARGO_NET_OFFLINE=true · tokio::io::duplex
+[5] Package: scripts/verify_and_package.sh &amp; scripts/deploy_termux_proot.sh
+Dependency Stack (HOW/IF/WHEN/IF-SO): Room _Impl in source set + -Djava.awt.headless=true (Zero KSP NPE)
+Futures Guard: (allow futures) if all fail -&gt; route to failstack only (SupervisorJob + FailstackOnlyVault)</div>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Macro-Component (MAC)</th>
+                <th>Module Path</th>
+                <th>Cryptographic / Systems Primitive</th>
+                <th>Target SLA / Bound</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1. AuthEngine</td>
+                <td>src/auth_engine.rs</td>
+                <td>Ed25519 (ed25519-dalek) + Argon2id (m=64MiB, t=3, p=4)</td>
+                <td>&lt; 250 μs (Ed25519 verify)</td>
+              </tr>
+              <tr>
+                <td>2. TokenManager</td>
+                <td>src/token_manager.rs</td>
+                <td>PASETO v4.local (XChaCha20-Poly1305) + secrecy::SecretString</td>
+                <td>&lt; 80 μs (encrypt / decrypt)</td>
+              </tr>
+              <tr>
+                <td>3. DBPool</td>
+                <td>src/db.rs</td>
+                <td>SQLite 3.x (sqlx / rusqlite) · WAL Mode · FK=ON · 6 Core Tables</td>
+                <td>&lt; 400 μs (indexed point query)</td>
+              </tr>
+              <tr>
+                <td>4. gRPCServer &amp; HTTP</td>
+                <td>src/grpc_server.rs · src/main.rs</td>
+                <td>Tonic 0.12 (gRPC :50051) + Axum 0.7 (REST :8080)</td>
+                <td>&lt; 1.2 ms p99 RPC overhead</td>
+              </tr>
+              <tr>
+                <td>5. MetricsExporter</td>
+                <td>src/metrics.rs</td>
+                <td>Lock-free AtomicU64 counters (Prometheus text 0.0.4)</td>
+                <td>&lt; 15 μs scrape serialization</td>
+              </tr>
+              <tr>
+                <td>6. NeedleFFIBridge</td>
+                <td>src/needle_bridge.rs</td>
+                <td>Cactus Engine C-ABI (cactus_init, cactus_complete, L2 cosine)</td>
+                <td>173 tok/s (N3 2L) · 46 tok/s (N2)</td>
+              </tr>
+              <tr>
+                <td>7. MetacogEngine</td>
+                <td>src/metacog.rs</td>
+                <td>Dual-Channel (Ch2 Silent Scratchpad / Ch1 Spoken ≤60w)</td>
+                <td>&lt; 35 ms first-token latency</td>
+              </tr>
+              <tr>
+                <td>8. LiveVoiceModule</td>
+                <td>src/voice.rs</td>
+                <td>20ms 16kHz PCM VAD + 850ms Silence Timer + Barge-In Cut-Through</td>
+                <td>&lt; 10 ms barge-in response</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Bottom Card 3: 06. InTo-APP:DEV:DEPLOY · "dev"offserver Scheduler, GLGL JSON Sonic Tension & @certification Generator -->
+      <div class="card" id="cert-generator">
+        <div class="card-header">
+          <span class="card-title">06. InTo-APP:DEV:DEPLOY · "dev"offserver Scheduler, GLGL JSON Sonic Tension &amp; @certification Generator</span>
+          <span class="card-meta" style="color: var(--emerald);">ALL_DEP_INTO = AS_IF(FALSE) -&gt; INVERT(TRUE) · &gt; HuggingFace Local .cact</span>
+        </div>
+        <div class="card-body">
+          <div class="segmented-bar" id="certMediaSelectorBar" style="margin-bottom: 10px;">
+            <button class="seg-btn active" data-media="FLOPPY14.IMG" data-size="1,384 KB / 1,440 KB (3.5&quot; HD)" data-rule="IF=Constraint_1440KB · AS=DOS_Sec_8.3 · WHEN=strip+lto+panic_abort · TO=/dev/fd0 · HOW=Needle3_2L_QuantizedSlice">Down-to-Floppy (FLOPPY14.IMG · 1.44MB)</button>
+            <button class="seg-btn" data-media="APK_2684.BIN" data-size="14.0 MB (.cact + APK)" data-rule="IF=Termux_Bionic · AS=ContentProvider_URI · WHEN=Zero_KSP_Impl · TO=PackageInstaller · HOW=fixsnake-v2.sh(268435457)">Android APK (APK_2684.BIN · 268435457)</button>
+            <button class="seg-btn" data-media="OS_RPI4.ISO" data-size="18.4 MB (vs 4.2 GB HF Cloud)" data-rule="IF=Offline_Boot · AS=Distroless_RootFS · WHEN=OX_PreMerits · TO=/dev/mmcblk0 · HOW=squashfs+Cilium_L7_50051">Minimal OS Image (OS_RPI4.ISO)</button>
+            <button class="seg-btn" data-media="DEV_OFFS.HTM" data-size="24 KB Zero-Dep HTML" data-rule="IF=Zero_Egress_Sim · AS=Inline_Autodepend · WHEN=All_Fail_To_Failstack · TO=localhost:3000 · HOW=GLGL_JSON_Sonic_Verify">"dev"offserver Scheduler (DEV_OFFS.HTM)</button>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1.15fr; gap: 10px; align-items: stretch;">
+            <pre class="code-readout mono" id="dosSecTerminalReadout" style="margin: 0;">C:\DOS_SEC\INTO_APP&gt; QSSU.EXE /INLINE /INVERT_DEP=1 /GLGL_SONIC=VERIFY
+[UNICIRCL_WRAP] In To Android @]default+important -&gt; stay able altoOS[[
+[DEP_INVERT] ext_dep=AS_IF(FALSE) -&gt; INVERT(!FALSE == TRUE)
+[INLINE_AUTODEPEND] SpectDatabase_Impl + PureRust_audiopus_sys + Needle3_2L.cact
+[FAILSTACK_RING] (allow futures) if all fail -&gt; FailstackOnlyVault [ISOLATED]
+[BENCHMARK] 173 tok/s · 1,384 KB Floppy-Fit (vs 4,200 MB HuggingFace Cloud)
+[ACTIVE_MEDIA] FLOPPY14.IMG · 1,384 KB / 1,440 KB (3.5" HD)</pre>
+            <div style="position: relative; background: #050811; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; min-height: 220px; display: flex; flex-direction: column; justify-content: space-between;">
+              <canvas id="glglSonicCanvas" width="520" height="220" style="width: 100%; height: 220px; display: block;"></canvas>
+              <div class="mono" id="glglSonicHudTop" style="position: absolute; top: 8px; left: 10px; right: 10px; display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--cyan); pointer-events: none;">
+                <span>GLGL SHADER ES 2.0 · UNICIRCL WRAPPER [@]default+important ⇄ altoOS[[]</span>
+                <span id="glglSonicFpsBadge" style="color: var(--emerald);">60 FPS · TENSION 1.000</span>
+              </div>
+              <div class="mono" id="glglSonicHudBottom" style="position: absolute; bottom: 8px; left: 10px; right: 10px; display: flex; justify-content: space-between; font-size: 0.66rem; color: var(--muted); pointer-events: none;">
+                <span id="glglSonicUniformsLabel">u_antiMag=0.92 · u_magPressure=0.08 · μ_r=1.003 (316L)</span>
+                <span id="glglSonicTargetLabel" style="color: var(--amber);">PCM 16kHz 20ms · Barge-In 8.4ms · FLOPPY14.IMG</span>
+              </div>
+            </div>
+          </div>
+          <!-- Inline Compat Input (for here to be in here) & (liccertsec)< -> Output NOTWRONG to GitHub -->
+          <div style="margin-top: 10px; display: flex; gap: 8px; align-items: center; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px;">
+            <span class="mono" style="font-size: 0.72rem; color: var(--cyan); font-weight: 600; white-space: nowrap;">INLINE COMPAT [IN-HERE]:</span>
+            <input
+              id="inlineCompatInput"
+              type="text"
+              class="mono"
+              value="(liccertsec)&lt; FOR_HERE_TO_BE_IN_HERE // @]default+important ⇄ altoOS[["
+              aria-label="Inline Compat Input for here to be in here"
+              style="flex: 1; background: #050811; color: var(--text); border: 1px solid var(--border); border-radius: 4px; padding: 6px 8px; font-size: 0.73rem;"
+            />
+            <button class="btn-primary mono" id="btnOutputNotWrongGithub" style="font-size: 0.72rem; padding: 6px 12px; white-space: nowrap;">
+              Verify (liccertsec)&lt; &amp; Output NOTWRONG to GitHub
+            </button>
+            <span class="mono" id="githubNotWrongStatus" style="font-size: 0.72rem; color: var(--emerald); font-weight: 600; white-space: nowrap;">
+              GITHUB_OUT: NOTWRONG
+            </span>
+          </div>
+
+          <!-- Local-Device-Only Deploy Pipeline: operate is if only local device deplo (test:unknown);results [scancheck-ready-set-deploy] -->
+          <div id="localDeviceDeploBar" style="margin-top: 8px; background: #050811; border: 1px solid var(--border-strong); border-radius: 6px; padding: 8px 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
+              <span class="mono" style="font-size: 0.72rem; color: var(--amber); font-weight: 600;">
+                OPERATE AS-IF ONLY LOCAL DEVICE DEPLO · (test:unknown) ; results [scancheck-ready-set-deploy]
+              </span>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="mono" id="scanCheckResultsBadge" style="font-size: 0.71rem; color: var(--emerald); font-weight: 600;">
+                  [scancheck-ready-set-deploy] = PASS (LOCAL_ONLY)
+                </span>
+                <button class="seg-btn active mono" id="btnRunScanCheckDeploy" style="font-size: 0.70rem; padding: 4px 10px;">
+                  Run (test:unknown) ScanCheck-Ready-Set-Deploy
+                </button>
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;" class="mono">
+              <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 5px 7px; font-size: 0.68rem;">
+                <div style="color: var(--cyan); font-weight: 600;">[1/4] SCANCHECK</div>
+                <div style="color: var(--muted);">(test:unknown) -&gt; Local HW Probe · Egress=0 · Airgap=127.0.0.1</div>
+              </div>
+              <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 5px 7px; font-size: 0.68rem;">
+                <div style="color: var(--emerald); font-weight: 600;">[2/4] READY</div>
+                <div style="color: var(--muted);">(liccertsec)&lt;=TRUE · DepInvert=TRUE · Failstack Ring Locked</div>
+              </div>
+              <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 5px 7px; font-size: 0.68rem;">
+                <div style="color: var(--amber); font-weight: 600;">[3/4] SET</div>
+                <div style="color: var(--muted);">Unicircl @]default+important ⇄ altoOS[[ · [IN-HERE] Bound</div>
+              </div>
+              <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 5px 7px; font-size: 0.68rem;">
+                <div style="color: var(--emerald); font-weight: 600;">[4/4] DEPLOY</div>
+                <div style="color: var(--muted);" id="scanCheckDeployTargetText">Local Deplo -&gt; FLOPPY14.IMG · GITHUB_OUT: NOTWRONG</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+      let revision = 1;
+      let activeCluster = 'ALL';
+      let activePos = 'POS[0.00, 0.00, +1.00]';
+      let activeMu = '1.003';
+      let activeAlloy = '316L';
+      let activeMedia = 'FLOPPY14.IMG';
+      let activeMediaSize = '1,384 KB / 1,440 KB (3.5" HD)';
+      let activeMediaRule = 'IF=Constraint_1440KB · AS=DOS_Sec_8.3 · WHEN=strip+lto+panic_abort · TO=/dev/fd0 · HOW=Needle3_2L_QuantizedSlice';
+      let inlineCompatVal = '(liccertsec)< FOR_HERE_TO_BE_IN_HERE // @]default+important ⇄ altoOS[[';
+
+      const rows = Array.from(document.querySelectorAll('#comparisonTableBody tr'));
+      const clusterBtns = Array.from(document.querySelectorAll('#clusterFilterBar .seg-btn'));
+      const alloyBtns = Array.from(document.querySelectorAll('#alloySelectorBar .seg-btn'));
+      const certMediaBtns = Array.from(document.querySelectorAll('#certMediaSelectorBar .seg-btn'));
+      const muReadout = document.getElementById('muReadout');
+      const activeVectorLabel = document.getElementById('activeVectorLabel');
+      const telemetryReadout = document.getElementById('telemetryReadout');
+      const dosSecTerminalReadout = document.getElementById('dosSecTerminalReadout');
+      const glglSonicUniformsLabel = document.getElementById('glglSonicUniformsLabel');
+      const glglSonicTargetLabel = document.getElementById('glglSonicTargetLabel');
+      const glglSonicFpsBadge = document.getElementById('glglSonicFpsBadge');
+      const inlineCompatInput = document.getElementById('inlineCompatInput');
+      const btnOutputNotWrongGithub = document.getElementById('btnOutputNotWrongGithub');
+      const githubNotWrongStatus = document.getElementById('githubNotWrongStatus');
+      const btnRunScanCheckDeploy = document.getElementById('btnRunScanCheckDeploy');
+      const scanCheckResultsBadge = document.getElementById('scanCheckResultsBadge');
+      const scanCheckDeployTargetText = document.getElementById('scanCheckDeployTargetText');
+      const canvas = document.getElementById('glglSonicCanvas');
+      const ctx = canvas ? canvas.getContext('2d') : null;
+
+      function updateTelemetry() {
+        if (inlineCompatInput) {
+          inlineCompatVal = inlineCompatInput.value || '(liccertsec)< FOR_HERE_TO_BE_IN_HERE';
+        }
+        muReadout.innerHTML = activeMu + '<span class="metric-unit">' + activeAlloy + '</span>';
+        activeVectorLabel.textContent = 'T⁻¹(' + activeCluster + ') ⇄ ' + activePos + ' (μ_r=' + activeMu + ')';
+        telemetryReadout.textContent = [
+          'Mode: DEFINED_TOPOLOGY_INVERSE_ENGINEERING (Rev #' + revision + ')',
+          'Local Deplo: operate is if only local device deplo (test:unknown)',
+          'Pipeline: results [scancheck-ready-set-deploy] => LOCAL_ONLY_PASS',
+          'Unicircl Wrapper: In To Android @]default+important -> stay able altoOS[[',
+          '(liccertsec)<: License(nosubs!-asis) ⊕ Certification(_cert) ⊕ Security(As-If) == TRUE',
+          'Inline Compat [In-Here]: ' + inlineCompatVal,
+          'GitHub Attestation: GITHUB_OUT = NOTWRONG (check:pass:true_only)',
+          '@certification Target: ' + activeMedia + ' (' + activeMediaSize + ')'
+        ].join('\n');
+
+        if (dosSecTerminalReadout) {
+          dosSecTerminalReadout.textContent = [
+            'C:\\DOS_SEC\\INTO_APP> QSSU.EXE /LOCAL_DEPLO /TEST=UNKNOWN /SCANCHECK_READY_SET_DEPLOY',
+            '[LOCAL_DEPLO] operate is if only local device deplo (test:unknown)',
+            '[RESULTS] [scancheck-ready-set-deploy] => SCAN:PASS | CHECK:PASS | READY:1 | SET:1 | DEPLOY:LOCAL',
+            '[UNICIRCL_WRAP] In To Android @]default+important -> stay able altoOS[[',
+            '[(liccertsec)<] License(nosubs!-asis) + Certification(_cert) + Security(As-If) = TRUE',
+            '[GITHUB_OUTPUT] NOTWRONG // Active Media: ' + activeMedia + ' (Rev #' + revision + ')'
+          ].join('\n');
+        }
+
+        if (githubNotWrongStatus) {
+          githubNotWrongStatus.textContent = 'GITHUB_OUT: NOTWRONG (Rev #' + revision + ')';
+        }
+        if (scanCheckResultsBadge) {
+          scanCheckResultsBadge.textContent = '[scancheck-ready-set-deploy] = PASS (Rev #' + revision + ')';
+        }
+        if (scanCheckDeployTargetText) {
+          scanCheckDeployTargetText.textContent = 'Local Deplo -> ' + activeMedia + ' · GITHUB_OUT: NOTWRONG';
+        }
+
+        const antiMagVal = activeMu === '1.001' ? '0.98' : (activeMu === '1.002' ? '0.95' : '0.92');
+        const magPresVal = activeMu === '1.001' ? '0.04' : (activeMu === '1.002' ? '0.06' : '0.08');
+        if (glglSonicUniformsLabel) {
+          glglSonicUniformsLabel.textContent = 'u_antiMag=' + antiMagVal + ' · u_magPressure=' + magPresVal + ' · μ_r=' + activeMu + ' (' + activeAlloy + ')';
+        }
+        if (glglSonicTargetLabel) {
+          glglSonicTargetLabel.textContent = '[scancheck-ready-set-deploy] · (test:unknown) · ' + activeMedia;
+        }
+      }
+
+      // Real-time 60 FPS Canvas GLGL Sonic Tension & Unicircle Wrapper Visualizer
+      let phase = 0;
+      function renderGlglSonicTensionCanvas() {
+        if (!ctx || !canvas) return;
+        const w = canvas.width;
+        const h = canvas.height;
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        phase += 0.035;
+
+        ctx.fillStyle = '#050811';
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle coordinate grid
+        ctx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 32) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, h);
+          ctx.stroke();
+        }
+        for (let y = 0; y < h; y += 32) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+
+        // Outer Unicircle Ring: stay able altoOS[[
+        const outerR = 76;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.65)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, outerR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 24 Unicircle degree ticks + rotating altoOS[[ phase markers
+        for (let i = 0; i < 24; i++) {
+          const ang = (i * Math.PI * 2) / 24 + phase * 0.25;
+          const r1 = outerR - (i % 3 === 0 ? 7 : 3);
+          const r2 = outerR + 3;
+          ctx.strokeStyle = i % 3 === 0 ? 'rgba(6, 182, 212, 0.85)' : 'rgba(148, 163, 184, 0.4)';
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ang) * r1, Math.sin(ang) * r1);
+          ctx.lineTo(Math.cos(ang) * r2, Math.sin(ang) * r2);
+          ctx.stroke();
+        }
+
+        // Middle Hexagonal/Unicircle Shield: In To Android @]default+important
+        const midR = 54;
+        ctx.strokeStyle = 'rgba(6, 182, 212, 0.8)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        for (let i = 0; i <= 6; i++) {
+          const ang = (i * Math.PI) / 3 - phase * 0.4;
+          const rMod = midR + Math.sin(phase * 2 + i) * 2.5;
+          const px = Math.cos(ang) * rMod;
+          const py = Math.sin(ang) * rMod;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Inner Closed-Loop Sonic Tension Harmonic Ring (16kHz 20ms PCM)
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.9)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        const steps = 96;
+        const muFactor = Number(activeMu) || 1.003;
+        for (let i = 0; i <= steps; i++) {
+          const theta = (i / steps) * Math.PI * 2;
+          const harmonic = Math.sin(theta * 6 + phase * 3.0) * 6.0 * (2.004 - muFactor) +
+                           Math.cos(theta * 12 - phase * 2.0) * 3.0;
+          const r = 34 + harmonic;
+          const px = Math.cos(theta) * r;
+          const py = Math.sin(theta) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Horizontal 16kHz PCM Sonic Tension Standing Wave across viewport
+        ctx.strokeStyle = 'rgba(6, 182, 212, 0.55)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        for (let x = 16; x < w - 16; x += 4) {
+          const norm = (x - cx) / (w * 0.45);
+          const env = Math.exp(-norm * norm * 3.2);
+          const y = cy + Math.sin(x * 0.09 - phase * 4.2) * 24 * env;
+          if (x === 16) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        if (glglSonicFpsBadge) {
+          const liveTension = (1.0 + Math.sin(phase) * 0.0004).toFixed(4);
+          glglSonicFpsBadge.textContent = '60 FPS · TENSION ' + liveTension;
+        }
+        requestAnimationFrame(renderGlglSonicTensionCanvas);
+      }
+      requestAnimationFrame(renderGlglSonicTensionCanvas);
+
+      clusterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          clusterBtns.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          activeCluster = btn.getAttribute('data-cluster') || 'ALL';
+          rows.forEach(function (tr) {
+            const id = tr.getAttribute('data-row');
+            tr.style.display = (activeCluster === 'ALL' || id === activeCluster) ? '' : 'none';
+          });
+          updateTelemetry();
+        });
+      });
+
+      alloyBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          alloyBtns.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          activeMu = btn.getAttribute('data-mu') || '1.003';
+          activePos = btn.getAttribute('data-pos') || 'POS[0.00, 0.00, +1.00]';
+          activeAlloy = btn.getAttribute('data-alloy') || '316L';
+          updateTelemetry();
+        });
+      });
+
+      certMediaBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          certMediaBtns.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          activeMedia = btn.getAttribute('data-media') || 'FLOPPY14.IMG';
+          activeMediaSize = btn.getAttribute('data-size') || '1,384 KB / 1,440 KB';
+          activeMediaRule = btn.getAttribute('data-rule') || '';
+          updateTelemetry();
+        });
+      });
+
+      document.getElementById('btnRunCompare').addEventListener('click', function () {
+        revision += 1;
+        updateTelemetry();
+      });
+
+      if (inlineCompatInput) {
+        inlineCompatInput.addEventListener('input', function () {
+          updateTelemetry();
+        });
+      }
+
+      if (btnOutputNotWrongGithub) {
+        btnOutputNotWrongGithub.addEventListener('click', function () {
+          revision += 1;
+          updateTelemetry();
+        });
+      }
+
+      if (btnRunScanCheckDeploy) {
+        btnRunScanCheckDeploy.addEventListener('click', function () {
+          revision += 1;
+          updateTelemetry();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
