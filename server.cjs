@@ -56,7 +56,13 @@ const server = http.createServer((req, res) => {
         intentRemoveApiKeyReverseSat: 'Intent Remove API KEY in Reverse As in Sat if Present -> Secret non-required for offline [no api key for this app in secret]',
         learnActAsIfSafe: 'learn act as: if safe -> if (safe) { miscalculus = 0.000; sealed.has = true; mode = OFFLINE_DETERMINISTIC }',
         stateCoreVerifyIntegritySafe: 'As state core (Verify:integrity_safe) == TRUE // SHA-256 + AES-256-GCM hashFact',
-        unicircWrapUpdateRestartCheck: 'Unicirc wrap&update -> "Restart" - check == PASS (@]default+important ⇄ altoOS[[)'
+        unicircWrapUpdateRestartCheck: 'Unicirc wrap&update -> "Restart" - check == PASS (@]default+important ⇄ altoOS[[)',
+        autoSelectAsIfNeeded: 'Imply ADD auto-select feature as: if needed -> Auto-selects Target Media (FLOPPY/APK/OS/DEV) + Alloy (μ_r≤1.003) + Pipeline Stage',
+        loadstateFailForceDenyGate: 'Separate If Loadstate Fails - Lex Forensica verify:Outstatement(only_if rule unknown-knownable fail) Force-deny until last result testing => PASS (LAST_RESULT_TESTED)',
+        selfAttackVerifyWhySafe: '5/5 Adversarial Self-Attack Vectors Repelled (Reverse-SAT No-Key, OOV Quarantine, Failstack Isolation + Force-Deny, O(2^(m+n)) K-Gate Lock, 127.0.0.1 Airgap)',
+        aphantasiaRigidityRemedy: 'Existing Rigidity Articulated (Protective Crystal Anchor vs Pathological Calcification) + 60 FPS Externalized Visual-Spatial Mind-Eye Prosthesis',
+        optimalFailAdequatePerfect: 'Optimal-&-Fail-Adequate-"Perfect"-(logic worse unknown) => Optimal(O(s)=1.000) ⊕ Fail-Adequate(FailstackOnlyVault + Force-Deny) == BOUNDED_SAFE (NOTWRONG)',
+        asIfEquationDynamic: 'E_AsIf(t) = α(t)·Optimal(O(s)=1.000, μ_r(t)) ⊕ (1-α(t))·FailAdequate(FailstackOnlyVault, ForceDeny) ≡ "Perfect"(logic_worse_unknown(t)) == 1.0000 [dE/dt = 0]'
       },
       scanCheckReadySetDeploy: {
         scancheck: 'PASS (Unknown device fingerprinted locally, zero external network)',

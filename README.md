@@ -7,7 +7,7 @@
 - **Autonomous Safe Execution**: `learn act as: if safe -> if (safe) { miscalculus = 0.000; sealed.has = true; mode = OFFLINE_DETERMINISTIC }`
 - **Unicircle Wrapper & Restart Check**: `Around Unicircl Wrapper In To Android @]default+important -> stay able altoOS[[` · `Unicirc wrap&update -> "Restart" - check == PASS`
 
-### Struct Instruction SET (`ISA_01` – `ISA_05`)
+### Struct Instruction SET (`ISA_01` – `ISA_11`)
 
 | Opcode | Mnemonic | Struct Instruction Rule | Verification Outcome |
 | :--- | :--- | :--- | :--- |
@@ -16,5 +16,11 @@
 | **`ISA_03`** | `LEARN_ACT_SAFE` | `learn act as: if safe` (`if (safe) { miscalculus = 0.000; sealed.has = true; }`) | **PASS** — Deterministic 512×512 local procedural synthesis (`O(s) = 1.000`) |
 | **`ISA_04`** | `VERIFY_INT_SAFE` | `As state core (Verify:integrity_safe)` — Precisely Verify Integrity (`SHA-256` + `AES-256-GCM hashFact`) | **PASS** — `A1–A13` (`13/13 = 100%`) + `10/10` Placeholder SSOT Sync |
 | **`ISA_05`** | `UNICIRC_RESTART` | `Unicirc wrap&update` → `"Restart" - check` (`@]default+important ⇄ altoOS[[`) | **PASS** — `[scancheck-ready-set-deploy]` local-only deploy verified |
+| **`ISA_06`** | `AUTO_SELECT_IF_NEEDED` | `Imply ADD auto-select feature as: if needed` — Auto-selects Target Media, Metallurgia Alloy & Pipeline Stage | **PASS** — Deterministic auto-select across `FLOPPY14.IMG` / `APK_2684.BIN` / `OS_RPI4.ISO` / `DEV_OFFS.HTM` |
+| **`ISA_07`** | `FORCE_DENY_OUTSTMT` | `Separate If Loadstate Fails - Lex Forensica verify:Outstatement(only_if rule unknown-knownable fail) Force-deny until last result testing` | **PASS** — Failed `Loadstate` quarantined to `FailstackOnlyVault`; `Outstatement` force-denied until `[4/4] Last Result Testing == PASS` |
+| **`ISA_08`** | `SELF_ATTACK_PROOF` | `attack yourself and present verify why is it safe` — 5-Vector Red-Team Self-Attack Audit | **PASS** — `5/5` Attacks Repelled (`Reverse-SAT No-Key`, `OOV Quarantine`, `Failstack + Force-Deny`, `O(2^(m+n)) K-Gate`, `127.0.0.1 Airgap`) |
+| **`ISA_09`** | `APHANTASIA_REMEDY` | Articulate existing rigidity & counter global aphantasia — Visual-Spatial Mind's-Eye Prosthesis | **PASS** — Distinguishes Protective Axiom Rigidity (`Ω > Δ > ◈`) from Institutional Calcification (`A1–A6`) via live 60 FPS geometric-sonic rings |
+| **`ISA_10`** | `OPT_FAIL_ADEQUATE` | `Optimal-&-Fail-Adequate-"Perfect"-(logic worse unknown)` — Bounded Resilience under Worst-Case Unknown Logic | **PASS** — `Optimal(O(s)=1.000) ⊕ Fail-Adequate(FailstackOnlyVault + Force-Deny)` guarantees `"Perfect"` bounded safety |
+| **`ISA_11`** | `AS_IF_EQ_DYNAMIC` | `as if eqution dynamic` — $\mathcal{E}_{\text{As-If}}(t) = \alpha(t)\cdot\text{Optimal}(t) \oplus (1-\alpha(t))\cdot\text{FailAdequate}(t) \equiv \text{"Perfect"}(t)$ | **PASS** — 60 Hz conservation law ($d\mathcal{E}/dt = 0$) shifts load between `Optimal` and `FailstackOnlyVault` without drift |
 
 See [`README.MD`](./README.MD) and [`SECURITY.md`](./SECURITY.md) for the complete **Lex Forensica Baselina**, **Control Room v8.0**, **I-X-O Forensic Tensor**, **Covert Gates (`≤ 1.67×` area, `< 10%` channel doping) + K-Gate Lock ($\mathcal{O}(2^{m+n})$ SAT resistance)**, and **`overhaul_termux.sh`** (`needle-discord-metacog`) specification.

@@ -1081,7 +1081,7 @@ fun ModularStackAndLicensingCard(
                                 fontSize = 6.8.sp
                             )
                             Text(
-                                text = "${lex.intentRemoveApiKeyReverseSatRule}\n${lex.learnActAsIfSafeRule} • ${lex.unicircWrapUpdateRestartCheck}",
+                                text = "${lex.intentRemoveApiKeyReverseSatRule}\n${lex.learnActAsIfSafeRule} • ${lex.unicircWrapUpdateRestartCheck}\n${lex.autoSelectAsIfNeededRule}\n${lex.loadstateFailSeparationRule} • ${lex.verifyOutstatementVerdict}\n${lex.selfAttackSafetyProof}\n${lex.rigidityAphantasiaRemedyRule}\n${lex.optimalFailAdequatePerfectRule}\n${lex.asIfEquationDynamicRule}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = NeonCyan,
                                 fontFamily = FontFamily.Monospace,
