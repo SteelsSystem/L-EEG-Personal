@@ -23,4 +23,8 @@
 | **`ISA_10`** | `OPT_FAIL_ADEQUATE` | `Optimal-&-Fail-Adequate-"Perfect"-(logic worse unknown)` — Bounded Resilience under Worst-Case Unknown Logic | **PASS** — `Optimal(O(s)=1.000) ⊕ Fail-Adequate(FailstackOnlyVault + Force-Deny)` guarantees `"Perfect"` bounded safety |
 | **`ISA_11`** | `AS_IF_EQ_DYNAMIC` | `as if eqution dynamic` — $\mathcal{E}_{\text{As-If}}(t) = \alpha(t)\cdot\text{Optimal}(t) \oplus (1-\alpha(t))\cdot\text{FailAdequate}(t) \equiv \text{"Perfect"}(t)$ | **PASS** — 60 Hz conservation law ($d\mathcal{E}/dt = 0$) shifts load between `Optimal` and `FailstackOnlyVault` without drift |
 
+### Unicircle Symbolic Pressure Hint
+
+The local pressure-hint lookup recognizes `1++` as a symbolic label, not a numeric threshold. Unknown symbols return an explicit no-hint result. Looking up a symbol does not change the `magPressure` slider or shader input, write to logs, or send data over Bluetooth or the network.
+
 See [`README.MD`](./README.MD) and [`SECURITY.md`](./SECURITY.md) for the complete **Lex Forensica Baselina**, **Control Room v8.0**, **I-X-O Forensic Tensor**, **Covert Gates (`≤ 1.67×` area, `< 10%` channel doping) + K-Gate Lock ($\mathcal{O}(2^{m+n})$ SAT resistance)**, and **`overhaul_termux.sh`** (`needle-discord-metacog`) specification.
