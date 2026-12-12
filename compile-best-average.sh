@@ -56,7 +56,7 @@ case "${MODE}" in
   --test)
     init_keystore
     run_odm_and_protocol_o_verification
-    gradle :app:testDebugUnitTest
+    "${SCRIPT_DIR}/gradlew" -p "${SCRIPT_DIR}" :app:testDebugUnitTest
     ;;
   *)
     init_keystore
