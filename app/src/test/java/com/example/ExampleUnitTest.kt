@@ -434,6 +434,11 @@ class ExampleUnitTest {
         // 7. EmergencyReloadRepositoryService: O(1) 16-bit signal-loss detection & one-tap reload
         val repoService = com.example.service.EmergencyReloadRepositoryService
         assertTrue(repoService.verifyMerkleMeshIntegrity(pack))
+        assertFalse(
+            repoService.verifyMerkleMeshIntegrity(
+                pack.copy(merkleMeshRootSha256 = "0".repeat(64))
+            )
+        )
 
         val degradedAtlas = atlas.copy(
             rgbKnowable = false,
@@ -466,6 +471,14 @@ class ExampleUnitTest {
         )
         assertFalse(reloadBundle.detectionSnapshot.signalLossDetected)
         assertEquals("0x7F01", reloadBundle.detectionSnapshot.signalHealthMaskHex)
+        assertFalse(reloadBundle.restoredProtocolO.emergencyReloadPack.signalLossDetected)
+        assertFalse(
+            repoService.detectSignalLossVector(
+                atlas = reloadBundle.restoredAtlas,
+                interconnect = reloadBundle.restoredInterconnect,
+                proto = reloadBundle.restoredProtocolO
+            ).signalLossDetected
+        )
         assertTrue(reloadBundle.restoredAtlas.rgbKnowable)
         assertTrue(reloadBundle.restoredAtlas.frqKnowable)
         assertFalse(reloadBundle.restoredAtlas.asAtlasRedActive)

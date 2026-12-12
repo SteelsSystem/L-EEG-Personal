@@ -340,6 +340,8 @@ class AxiomViewModel(
     private var benchmarkStartMs = 0L
     private var benchmarkInjectedFracture = false
     private var benchmarkTriggeredHeal = false
+    private var lastEmergencyWatchdogCheckMs = 0L
+    private var emergencySignalLossLatched = false
 
     init {
         viewModelScope.launch {
@@ -367,6 +369,46 @@ class AxiomViewModel(
                 lastTickMs = now
                 stepPhysicsAndBiometrics(dtSec, now)
             }
+        }
+    }
+
+    private fun checkEmergencyReloadWatchdog(nowMs: Long) {
+        if (nowMs - lastEmergencyWatchdogCheckMs < 1_000L) return
+        lastEmergencyWatchdogCheckMs = nowMs
+
+        val state = _uiState.value
+        val detection = EmergencyReloadRepositoryService.detectSignalLossVector(
+            atlas = state.atlasKnowabilityState,
+            interconnect = state.localInterconnectState,
+            proto = state.protocolOState
+        )
+        if (!detection.signalLossDetected) {
+            emergencySignalLossLatched = false
+            return
+        }
+        if (emergencySignalLossLatched) return
+
+        emergencySignalLossLatched = true
+        val pack = state.protocolOState.emergencyReloadPack
+        if (pack.autoReloadArmed) {
+            triggerEmergencySelfDependencyReload(
+                signalLossTriggered = true,
+                reason = "SIGNAL_LOSS_WATCHDOG_AUTO_RELOAD"
+            )
+        } else {
+            val alertPack = pack.copy(
+                signalLossDetected = true,
+                lastReloadTriggerReason = "SIGNAL_LOSS_DETECTED_AWAITING_ONE_TAP_RELOAD",
+                statusBanner = "SIGNAL LOSS DETECTED [AUTO-RELOAD DISARMED] -> Tap 'Emergency Slice & Reload' to restore 6-Hop Merkle-Mesh!"
+            )
+            _uiState.update {
+                it.copy(protocolOState = it.protocolOState.copy(emergencyReloadPack = alertPack))
+            }
+            appendLog(
+                "EMERG-SIGNAL",
+                "Signal loss detected while Auto-Reload disarmed -> awaiting one-tap reload.",
+                LogSeverity.WARNING
+            )
         }
     }
 
@@ -680,6 +722,7 @@ class AxiomViewModel(
                 atlasKnowabilityState = nextAtlasKnowability
             )
         }
+        checkEmergencyReloadWatchdog(nowMs)
 
         // Auto-Intercept when RULE: IF FAILLOAD POSSIBLE is armed and risk crosses critical threshold
         val failloadPossibleNow = overallFailloadRisk >= 82 ||
@@ -3545,6 +3588,7 @@ class AxiomViewModel(
 
             is ProtocolOWireEvent.ToggleEmergencyAutoReloadArmed -> {
                 val nextArmed = !curProto.emergencyReloadPack.autoReloadArmed
+                if (nextArmed) emergencySignalLossLatched = false
                 val updatedPack = curProto.emergencyReloadPack.copy(
                     autoReloadArmed = nextArmed,
                     statusBanner = if (nextArmed) {
