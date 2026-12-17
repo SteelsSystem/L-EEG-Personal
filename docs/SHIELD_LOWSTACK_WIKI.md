@@ -63,3 +63,22 @@
 
 - `app/src/main/`, `scripts/`, and `fixsnake-v2.sh` contain no `su`, Magisk, or root-escalation calls; Termux installation uses standard `content://com.termux.files/...` URI handoff via `termux-am`.
 - Kotlin/Gradle unit tests (`TripartiteAuthorityGateTest`, `ShieldLowstackPolicyTest`, `UnicirclePressureHintLookupTest`, `PressureBandChecksTest`) require an installed Android SDK (`ANDROID_SDK_ROOT` with API 36) and Gradle 9.3.1+ to compile and execute.
+
+---
+
+## 5. Bit & SHA-256 Parity Manifest (Verified at `22084c4`)
+
+| File | SHA-256 |
+| :--- | :--- |
+| `app/src/main/java/com/example/service/TripartiteAuthorityGate.kt` | `8c28659f6cc8fd26da0967a3ee5c0ffc743c4baee13d633bd3bc6e9546b501e8` |
+| `app/src/main/java/com/example/service/ShieldLowstackPolicy.kt` | `898a03f11cb7ebdf36bbac660408f7c3a6923ef1d90e3a1307aa1a3152c1658f` |
+| `app/src/main/assets/local-link-index.js` | `dbdd068e3b879b0fb40c658a2fb2811067dc9a5d5026ebc57aba1da6fe69b81d` |
+| `app/src/main/assets/webgl_stress_tester_glsl_profiler_time_c9677a6f.html` | `3c93059e19e582b3024c201dcadf2377bccf028187072937efbd75fc1378192c` |
+| `app/src/test/java/com/example/TripartiteAuthorityGateTest.kt` | `75d4b412dd5abf9f00e0a3d5d2dfee87408601c6c7c0b9f68ce59269e5fb550c` |
+| `app/src/test/java/com/example/ShieldLowstackPolicyTest.kt` | `0de5391b6f73fb6cb3d4c8934c0d6811b132a2bd9c4cbd93d7776877a15c38fb` |
+| `app/src/test/java/com/example/UnicirclePressureHintLookupTest.kt` | `295f06d49b51fdd255b7a0a63cb45510829b139c71b048c26271596f38321ce3` |
+
+- **Bit-Parity Assertions**:
+  - `UnicirclePressureHintLookup.DEFAULT_SYMBOL` (`1++`) and `DEFAULT_HINT` match `pressureHintCatalog` in `webgl_stress_tester_glsl_profiler_time_c9677a6f.html:998`.
+  - `TripartiteAuthorityGate.runFourPhaseIntercycle` enforces `[4/4]` phase completion (`THESIS`, `ELENCHUS`, `ANTITHESIS`, `SYNTHESIS`), `MAX_LOOP_CYCLES = 2`, `humanCheckApproved`, and `staticVetoActive`.
+  - `ShieldLowstackPolicy.evaluateDualSecured` enforces `localPathAllowed && onlineOk && forbiddenKeys.isEmpty() && gateAllowed`.
