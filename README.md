@@ -25,6 +25,10 @@
 
 ### Unicircle Symbolic Pressure Hint
 
-The local pressure-hint lookup recognizes `1++` as a symbolic label, not a numeric threshold. Unknown symbols return an explicit no-hint result. Looking up a symbol does not change the `magPressure` slider or shader input, write to logs, or send data over Bluetooth or the network.
+The local pressure-hint lookup recognizes `1++` as a symbolic label, not a numeric threshold. Unknown symbols return an explicit no-hint result. Looking up a symbol does not change the `magPressure` slider or shader input, write to logs, or send data over Bluetooth or the network. PC2 pressure checks validate all five EEG bands independently in one batch; out-of-range or non-finite bands are corrected to `0.05..1.0` and logged. `magPressure` remains clamped to `0.0..3.0` only while the continuity interlock is enabled, with corrections recorded in the in-app event log.
+
+### Build, dependency check, and install
+
+Use `bash scripts/build_install.sh --check-only` to resolve app dependencies, `bash scripts/build_install.sh --tests` to test and build a debug APK, or add `--install adb` to install on one authorized device. It verifies all ABI/universal APKs share the same signer; private local stage events and public APK/signer fingerprints are stored in `build/logs/`, never signing secrets. In Termux, configure Java 17+, Gradle 9.3.1+, Android SDK API 36 and build-tools first; run `termux-setup-storage`, then use `bash scripts/build_install.sh --install termux` to hand the verified APK to Android's installer. A workstation-built APK can be handed off with `bash fixsnake-v2.sh /path/to/verified.apk`. Release builds require `KEYSTORE_PATH`, `STORE_PASSWORD`, and `KEY_PASSWORD` from the environment. See [`README.MD`](./README.MD#6-android-dependency-check-apk-build-and-install) for full steps.
 
 See [`README.MD`](./README.MD) and [`SECURITY.md`](./SECURITY.md) for the complete **Lex Forensica Baselina**, **Control Room v8.0**, **I-X-O Forensic Tensor**, **Covert Gates (`≤ 1.67×` area, `< 10%` channel doping) + K-Gate Lock ($\mathcal{O}(2^{m+n})$ SAT resistance)**, and **`overhaul_termux.sh`** (`needle-discord-metacog`) specification.
