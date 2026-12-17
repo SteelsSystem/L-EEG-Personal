@@ -41,7 +41,7 @@ class UnicirclePressureHintLookupTest {
             .bufferedReader()
             .use { it.readText() }
 
-        assertTrue(html.contains("'${UnicirclePressureHintLookup.DEFAULT_SYMBOL}': '${UnicirclePressureHintLookup.DEFAULT_HINT}'"))
+        assertTrue(html.contains("['${UnicirclePressureHintLookup.DEFAULT_SYMBOL}', '${UnicirclePressureHintLookup.DEFAULT_HINT}']"))
         assertTrue(html.contains("NO HINT FOR"))
     }
 }
