@@ -5,9 +5,11 @@ ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 VARIANT="debug"
 INSTALL_TARGET="none"
 DEVICE_SERIAL=""
+TARGET_ABI="auto"
 OFFLINE=0
 CHECK_ONLY=0
 RUN_TESTS=0
+DOCTOR_ONLY=0
 
 usage() {
   cat <<'EOF'
@@ -19,8 +21,10 @@ Options:
   --variant debug|release   APK build type (default: debug)
   --install adb|termux      Install with adb, or hand off to Android's installer in Termux
   --device SERIAL           Select an adb device (requires --install adb)
+  --abi ABI                 Select split APK ABI (auto|arm64-v8a|armeabi-v7a|x86_64|x86|universal)
   --offline                 Forbid Gradle dependency downloads
   --check-only              Resolve the app runtime dependency graph, then exit
+  --doctor                  Check local/Termux build & install prerequisites, then exit
   --tests                   Run app unit tests before packaging
   -h, --help                Show this help
 
@@ -91,12 +95,21 @@ while (($#)); do
       DEVICE_SERIAL="$2"
       shift 2
       ;;
+    --abi)
+      (($# >= 2)) || fail "--abi requires a value (auto|arm64-v8a|armeabi-v7a|x86_64|x86|universal)"
+      TARGET_ABI="$2"
+      shift 2
+      ;;
     --offline)
       OFFLINE=1
       shift
       ;;
     --check-only)
       CHECK_ONLY=1
+      shift
+      ;;
+    --doctor)
+      DOCTOR_ONLY=1
       shift
       ;;
     --tests)
@@ -128,17 +141,77 @@ log_event "runner" "started" "variant=$VARIANT install=$INSTALL_TARGET"
   fail "Unsupported install target: $INSTALL_TARGET"
 [[ -z "$DEVICE_SERIAL" || "$INSTALL_TARGET" == "adb" ]] ||
   fail "--device can only be used with --install adb"
+case "$TARGET_ABI" in
+  auto|arm64-v8a|armeabi-v7a|x86_64|x86|universal) ;;
+  *) fail "Unsupported --abi value: $TARGET_ABI" ;;
+esac
+
+resolve_sdk_root() {
+  local sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+  if [[ -z "$sdk" && -f "$ROOT_DIR/local.properties" ]]; then
+    sdk="$(sed -n 's/^sdk\.dir=//p' "$ROOT_DIR/local.properties" | head -n 1 | tr -d '\r')"
+  fi
+  printf '%s\n' "$sdk"
+}
+
+detect_host_abi() {
+  case "$(uname -m)" in
+    aarch64|arm64) printf 'arm64-v8a\n' ;;
+    armv7*|armhf|armv8l) printf 'armeabi-v7a\n' ;;
+    x86_64|amd64) printf 'x86_64\n' ;;
+    i*86) printf 'x86\n' ;;
+    *) printf 'universal\n' ;;
+  esac
+}
+
+if ((DOCTOR_ONLY)); then
+  missing=0
+  printf '[build-install] Doctor preflight (host_abi=%s):\n' "$(detect_host_abi)"
+  if command -v java >/dev/null 2>&1; then
+    jv="$(java -version 2>&1 | sed -n '1s/.*version "\([0-9]*\).*/\1/p')"
+    printf '  OK    java: %s\n' "${jv:-unknown}"
+    [[ "$jv" =~ ^[0-9]+$ ]] && ((jv >= 17)) || missing=1
+  else
+    printf '  MISS  java (JDK 17+ required)\n'; missing=1
+  fi
+  if [[ -f "$ROOT_DIR/gradlew" ]]; then
+    printf '  OK    gradlew: %s\n' "$ROOT_DIR/gradlew"
+  elif command -v gradle >/dev/null 2>&1; then
+    printf '  OK    gradle: %s\n' "$(command -v gradle)"
+  else
+    printf '  MISS  gradlew or system gradle\n'; missing=1
+  fi
+  SDK_ROOT="$(resolve_sdk_root)"
+  if [[ -n "$SDK_ROOT" && -f "$SDK_ROOT/platforms/android-36/android.jar" ]]; then
+    printf '  OK    Android SDK API 36: %s\n' "$SDK_ROOT"
+  else
+    printf '  MISS  Android SDK API 36 (set ANDROID_SDK_ROOT or sdk.dir in local.properties)\n'; missing=1
+  fi
+  if command -v apksigner >/dev/null 2>&1 || [[ -n "$SDK_ROOT" && -n "$(find "$SDK_ROOT/build-tools" -type f -name apksigner -print 2>/dev/null | head -n 1)" ]]; then
+    printf '  OK    apksigner available\n'
+  else
+    printf '  WARN  apksigner not found (needed for APK verification)\n'
+  fi
+  if [[ -n "${TERMUX_VERSION:-}" ]]; then
+    command -v termux-am >/dev/null 2>&1 && printf '  OK    termux-am available\n' || printf '  WARN  termux-am missing\n'
+    [[ -d "$HOME/storage/shared" && -w "$HOME/storage/shared" ]] && printf '  OK    ~/storage/shared writable\n' || printf '  WARN  ~/storage/shared not writable (run termux-setup-storage)\n'
+  fi
+  log_event "doctor" "$([[ $missing -eq 0 ]] && echo passed || echo failed)"
+  exit "$missing"
+fi
 
 command -v java >/dev/null 2>&1 || fail "Java is required. Install a supported JDK (17 or newer) and set JAVA_HOME."
 JAVA_VERSION="$(java -version 2>&1 | sed -n '1s/.*version "\([0-9]*\).*/\1/p')"
 [[ "$JAVA_VERSION" =~ ^[0-9]+$ ]] || fail "Could not determine the Java version."
 ((JAVA_VERSION >= 17)) || fail "JDK 17 or newer is required; found Java $JAVA_VERSION."
 
-SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+SDK_ROOT="$(resolve_sdk_root)"
 [[ -n "$SDK_ROOT" && -d "$SDK_ROOT" ]] ||
-  fail "Android SDK not found. Set ANDROID_SDK_ROOT (or ANDROID_HOME) to an installed SDK."
+  fail "Android SDK not found. Set ANDROID_SDK_ROOT (or ANDROID_HOME) or sdk.dir in local.properties."
 [[ -f "$SDK_ROOT/platforms/android-36/android.jar" ]] ||
   fail "Android API 36 is missing. Install platforms;android-36 with sdkmanager."
+export ANDROID_SDK_ROOT="$SDK_ROOT"
+export ANDROID_HOME="$SDK_ROOT"
 if [[ "$INSTALL_TARGET" == "adb" ]]; then
   command -v adb >/dev/null 2>&1 || fail "adb is required for --install adb."
 fi
@@ -252,7 +325,25 @@ for apk in "${APK_ARTIFACTS[@]}"; do
 done
 
 select_apk() {
-  local apk abi
+  local apk abi="$TARGET_ABI"
+
+  if [[ "$abi" == "auto" ]]; then
+    if [[ "$INSTALL_TARGET" == "adb" ]]; then
+      local -a adb_cmd=(adb)
+      [[ -z "$DEVICE_SERIAL" ]] || adb_cmd+=(-s "$DEVICE_SERIAL")
+      abi="$("${adb_cmd[@]}" shell getprop ro.product.cpu.abi | tr -d '\r')"
+      [[ -n "$abi" ]] || fail "Could not read the connected device ABI."
+    else
+      abi="$(detect_host_abi)"
+    fi
+  fi
+
+  for apk in "${APK_ARTIFACTS[@]}"; do
+    if [[ "$apk" == *"$abi"*.apk ]]; then
+      printf '%s\n' "$apk"
+      return
+    fi
+  done
 
   for apk in "${APK_ARTIFACTS[@]}"; do
     if [[ "$apk" == *universal*.apk ]]; then
@@ -261,18 +352,8 @@ select_apk() {
     fi
   done
 
-  if [[ "$INSTALL_TARGET" == "adb" ]]; then
-    local -a adb_cmd=(adb)
-    [[ -z "$DEVICE_SERIAL" ]] || adb_cmd+=(-s "$DEVICE_SERIAL")
-    abi="$("${adb_cmd[@]}" shell getprop ro.product.cpu.abi | tr -d '\r')"
-    [[ -n "$abi" ]] || fail "Could not read the connected device ABI."
-    for apk in "${APK_ARTIFACTS[@]}"; do
-      if [[ "$apk" == *"$abi"*.apk ]]; then
-        printf '%s\n' "$apk"
-        return
-      fi
-    done
-    fail "No APK matches device ABI '$abi'. Available APKs: ${APK_ARTIFACTS[*]}"
+  if [[ "$TARGET_ABI" != "auto" ]]; then
+    fail "No APK matches requested ABI '$TARGET_ABI'. Available APKs: ${APK_ARTIFACTS[*]}"
   fi
 
   printf '%s\n' "${APK_ARTIFACTS[0]}"

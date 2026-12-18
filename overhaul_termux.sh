@@ -17,13 +17,18 @@ CURRENT_STAGE="INIT"
 trap 'log_error "Execution halted at stage: $CURRENT_STAGE (Line $LINENO). RUN_BLOCKED=1"' ERR
 
 # ------------------------------------------------------------------------------
-# STEP 1: Process Hygiene & Zombie Purge
+# STEP 1: Process Hygiene & Lock Cleanup
 # ------------------------------------------------------------------------------
 CURRENT_STAGE="ProcessHygiene"
-log_info "[1/6] Purging zombie compiler processes and stale locks..."
-pkill -9 -f cargo 2>/dev/null || true
-pkill -9 -f rustc 2>/dev/null || true
-pkill -9 -f lld 2>/dev/null || true
+log_info "[1/6] Checking stale compiler lock files (no forced pkill)..."
+if [[ -f ".cargo/build.pid" ]]; then
+    stale_pid="$(tr -cd '0-9' < .cargo/build.pid || true)"
+    if [[ -n "${stale_pid}" ]] && kill -0 "${stale_pid}" 2>/dev/null; then
+        log_info "Active build PID ${stale_pid} detected; leaving running."
+    else
+        rm -f .cargo/build.pid 2>/dev/null || true
+    fi
+fi
 rm -f target/.rustc_info.json .lock 2>/dev/null || true
 
 # ------------------------------------------------------------------------------

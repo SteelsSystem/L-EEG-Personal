@@ -27,6 +27,7 @@ shell_syntax() {
     [[ -f "$f" ]] || continue
     bash -n "$f" || { echo "syntax error: $f" >&2; return 1; }
   done
+  bash scripts/build_install.sh --help >/dev/null
 }
 js_syntax() { node --check server.cjs && node --check app/src/main/assets/local-link-index.js; }
 server_tests() { node --test tests/; }
