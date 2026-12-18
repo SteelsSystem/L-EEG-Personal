@@ -1,9 +1,12 @@
 package com.example
 
+import com.example.service.LogicGrant
+import com.example.service.PressureHintLookupResult
 import com.example.service.ShieldDualSecurityInput
 import com.example.service.ShieldLowstackPolicy
 import com.example.service.TripartiteGateAction
 import com.example.service.TripartiteGateInput
+import com.example.service.UnicirclePressureHintLookup
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -58,5 +61,41 @@ class ShieldLowstackPolicyTest {
         assertFalse(vetoedOnline.dualSecured)
         assertFalse(vetoedOnline.onlineEgressAllowed)
         assertEquals(TripartiteGateAction.FORCE_DENY, vetoedOnline.gateResult.action)
+        assertTrue(vetoedOnline.grantedCapabilities.isEmpty())
+    }
+
+    @Test
+    fun `retro 7 hunt hint grants read-only hint capability without escalating egress or signing`() {
+        val localWithRetroHint = ShieldLowstackPolicy.evaluateDualSecured(
+            ShieldDualSecurityInput(
+                localPath = "sqlite:///spect_room.db",
+                allowOnlineEgress = false,
+                gateInput = passingGate,
+                requestedHintSymbol = UnicirclePressureHintLookup.RETRO_HUNT_SYMBOL
+            )
+        )
+        assertTrue(localWithRetroHint.dualSecured)
+        assertEquals(
+            PressureHintLookupResult.Found(
+                symbol = UnicirclePressureHintLookup.RETRO_HUNT_SYMBOL,
+                hint = UnicirclePressureHintLookup.RETRO_HUNT_HINT
+            ),
+            localWithRetroHint.hintResult
+        )
+        assertEquals(
+            setOf(LogicGrant.PRESSURE_HINT_READ, LogicGrant.LOCAL_PATH_ACCESS, LogicGrant.ANALYTICAL_SIGN),
+            localWithRetroHint.grantedCapabilities
+        )
+
+        val unknownVetoed = ShieldLowstackPolicy.evaluateDualSecured(
+            ShieldDualSecurityInput(
+                localPath = "sqlite:///spect_room.db",
+                allowOnlineEgress = false,
+                gateInput = passingGate.copy(staticVetoActive = true),
+                requestedHintSymbol = UnicirclePressureHintLookup.RETRO_HUNT_SYMBOL
+            )
+        )
+        assertFalse(unknownVetoed.dualSecured)
+        assertTrue(unknownVetoed.grantedCapabilities.isEmpty())
     }
 }

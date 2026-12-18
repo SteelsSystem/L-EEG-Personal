@@ -9,12 +9,20 @@ enum class ShieldPlane {
     INBOUND_INTENT
 }
 
+enum class LogicGrant {
+    PRESSURE_HINT_READ,
+    LOCAL_PATH_ACCESS,
+    ALLOWLISTED_ONLINE_EGRESS,
+    ANALYTICAL_SIGN
+}
+
 data class ShieldDualSecurityInput(
     val localPath: String,
     val onlineUrl: String? = null,
     val allowOnlineEgress: Boolean = false,
     val intentExtrasKeys: Set<String> = emptySet(),
-    val gateInput: TripartiteGateInput
+    val gateInput: TripartiteGateInput,
+    val requestedHintSymbol: String? = null
 )
 
 data class ShieldDualSecurityVerdict(
@@ -23,6 +31,8 @@ data class ShieldDualSecurityVerdict(
     val sanitizedForbiddenKeys: List<String>,
     val gateResult: TripartiteGateResult,
     val dualSecured: Boolean,
+    val grantedCapabilities: Set<LogicGrant>,
+    val hintResult: PressureHintLookupResult?,
     val summary: String
 )
 
@@ -76,6 +86,23 @@ object ShieldLowstackPolicy {
         val intercycle = TripartiteAuthorityGate.runFourPhaseIntercycle(input.gateInput)
         val gateAllowed = intercycle.gateResult.action == TripartiteGateAction.ALLOW_SIGN
         val dualSecured = localOk && onlineOk && forbiddenKeys.isEmpty() && gateAllowed
+        val onlineEgressGranted = input.allowOnlineEgress && onlineOk && forbiddenKeys.isEmpty() && gateAllowed
+
+        val hintResult = input.requestedHintSymbol?.let { UnicirclePressureHintLookup.lookup(it) }
+        val grants = buildSet {
+            if (!input.gateInput.staticVetoActive && hintResult is PressureHintLookupResult.Found) {
+                add(LogicGrant.PRESSURE_HINT_READ)
+            }
+            if (localOk && forbiddenKeys.isEmpty() && gateAllowed) {
+                add(LogicGrant.LOCAL_PATH_ACCESS)
+            }
+            if (onlineEgressGranted) {
+                add(LogicGrant.ALLOWLISTED_ONLINE_EGRESS)
+            }
+            if (dualSecured) {
+                add(LogicGrant.ANALYTICAL_SIGN)
+            }
+        }
 
         val summary = buildString {
             append("LOCAL=").append(if (localOk) "SECURED" else "BLOCKED")
@@ -86,14 +113,17 @@ object ShieldLowstackPolicy {
             )
             append(" | INTENT_STRIPPED=").append(forbiddenKeys.size)
             append(" | GATE=").append(intercycle.gateResult.action.name)
+            append(" | GRANTS=").append(grants.size)
         }
 
         return ShieldDualSecurityVerdict(
             localPathAllowed = localOk,
-            onlineEgressAllowed = input.allowOnlineEgress && onlineOk && gateAllowed,
+            onlineEgressAllowed = onlineEgressGranted,
             sanitizedForbiddenKeys = forbiddenKeys,
             gateResult = intercycle.gateResult,
             dualSecured = dualSecured,
+            grantedCapabilities = grants,
+            hintResult = hintResult,
             summary = summary
         )
     }
