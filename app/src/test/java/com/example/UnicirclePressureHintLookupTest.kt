@@ -27,6 +27,17 @@ class UnicirclePressureHintLookupTest {
     }
 
     @Test
+    fun `retro hunt symbol returns its local hint`() {
+        assertEquals(
+            PressureHintLookupResult.Found(
+                symbol = UnicirclePressureHintLookup.RETRO_HUNT_SYMBOL,
+                hint = UnicirclePressureHintLookup.RETRO_HUNT_HINT
+            ),
+            UnicirclePressureHintLookup.lookup("Retro 7 Hunt")
+        )
+    }
+
+    @Test
     fun `unknown symbol has no fallback hint`() {
         assertEquals(
             PressureHintLookupResult.Unknown("9++"),
@@ -42,6 +53,7 @@ class UnicirclePressureHintLookupTest {
             .use { it.readText() }
 
         assertTrue(html.contains("['${UnicirclePressureHintLookup.DEFAULT_SYMBOL}', '${UnicirclePressureHintLookup.DEFAULT_HINT}']"))
+        assertTrue(html.contains("['${UnicirclePressureHintLookup.RETRO_HUNT_SYMBOL}', '${UnicirclePressureHintLookup.RETRO_HUNT_HINT}']"))
         assertTrue(html.contains("NO HINT FOR"))
     }
 }
