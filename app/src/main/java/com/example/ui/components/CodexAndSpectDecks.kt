@@ -1,6 +1,7 @@
 package com.example.ui.components
 
 import android.annotation.SuppressLint
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
@@ -1546,7 +1547,17 @@ fun EmbeddedHtmlProfilerModal(
                     WebView(ctx).apply {
                         settings.javaScriptEnabled = true
                         settings.domStorageEnabled = true
-                        webViewClient = WebViewClient()
+                        // The profiler is a bundled asset: no file/content/network access beyond it,
+                        // no JavaScript bridges, and no navigation away from the asset.
+                        settings.allowFileAccess = false
+                        settings.allowContentAccess = false
+                        settings.blockNetworkLoads = true
+                        webViewClient = object : WebViewClient() {
+                            override fun shouldOverrideUrlLoading(
+                                view: WebView,
+                                request: WebResourceRequest
+                            ): Boolean = true
+                        }
                         loadUrl("file:///android_asset/webgl_stress_tester_glsl_profiler_time_c9677a6f.html")
                     }
                 },
