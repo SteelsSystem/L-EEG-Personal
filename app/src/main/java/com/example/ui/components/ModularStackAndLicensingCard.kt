@@ -18,9 +18,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,6 +44,8 @@ import com.example.service.DeployTargetDeviceMode
 import com.example.service.EnvComparisonCategoryFilter
 import com.example.service.MetallurgiaSteelAlloyPreset
 import com.example.service.ModularityBlockSpec
+import com.example.service.PressureHintLookupResult
+import com.example.service.UnicirclePressureHintLookup
 import com.example.ui.theme.AntiMagAusteniteSilver
 import com.example.ui.theme.AntiMagCobaltCyan
 import com.example.ui.theme.AntiMagFaradayEmerald
@@ -78,6 +83,13 @@ fun ModularStackAndLicensingCard(
     modifier: Modifier = Modifier
 ) {
     val clipboard = LocalClipboardManager.current
+    val pressureHintQuery = rememberSaveable {
+        mutableStateOf(UnicirclePressureHintLookup.DEFAULT_SYMBOL)
+    }
+    val pressureHintRequested = rememberSaveable {
+        mutableStateOf(UnicirclePressureHintLookup.DEFAULT_SYMBOL)
+    }
+    val pressureHintResult = UnicirclePressureHintLookup.lookup(pressureHintRequested.value)
     val modState = state.modularStackLicensingState
     val lex = modState.lexForensicaBaselina
     val activeAlloy = modState.activeMetallurgiaPreset
@@ -842,6 +854,72 @@ fun ModularStackAndLicensingCard(
                             style = MaterialTheme.typography.bodySmall,
                             color = NeonAmber,
                             fontSize = 6.4.sp
+                        )
+                    }
+                }
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp)
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(ObsidianBg)
+                        .border(1.dp, SlateBorder, RoundedCornerShape(4.dp))
+                        .padding(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = "SYMBOLIC PRESSURE HINT // LOCAL ONLY",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = NeonCyan,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 8.sp
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedTextField(
+                            value = pressureHintQuery.value,
+                            onValueChange = { pressureHintQuery.value = it },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("input_unicircle_pressure_hint_symbol"),
+                            singleLine = true,
+                            label = { Text("Symbol") }
+                        )
+                        Button(
+                            onClick = {
+                                pressureHintRequested.value = pressureHintQuery.value
+                            },
+                            modifier = Modifier.testTag("btn_lookup_unicircle_pressure_hint"),
+                            colors = ButtonDefaults.buttonColors(containerColor = NeonCyan)
+                        ) {
+                            Text(
+                                text = "LOOK UP",
+                                color = ObsidianBg,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                    when (val result = pressureHintResult) {
+                        is PressureHintLookupResult.Found -> Text(
+                            text = "${result.symbol} • ${result.hint}",
+                            modifier = Modifier.testTag("text_unicircle_pressure_hint_result"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = NeonGreen
+                        )
+                        is PressureHintLookupResult.Unknown -> Text(
+                            text = if (result.symbol.isEmpty()) {
+                                "Enter a symbol to look up."
+                            } else {
+                                "NO HINT FOR \"${result.symbol}\""
+                            },
+                            modifier = Modifier.testTag("text_unicircle_pressure_hint_result"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = NeonAmber
                         )
                     }
                 }

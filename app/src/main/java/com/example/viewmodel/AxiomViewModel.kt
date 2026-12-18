@@ -50,6 +50,7 @@ import com.example.service.ProtocolOFunctionId
 import com.example.service.ProtocolOIntegrityCoreEngine
 import com.example.service.ProtocolOIntegrityCoreState
 import com.example.service.ProtocolOWireEvent
+import com.example.service.PressureBandChecks
 import com.example.service.RgbChannelAxis
 import com.example.service.ServerlessLocalDeployState
 import com.example.service.SonicSoundSwapMode
@@ -340,6 +341,8 @@ class AxiomViewModel(
     private var benchmarkStartMs = 0L
     private var benchmarkInjectedFracture = false
     private var benchmarkTriggeredHeal = false
+    private var lastEmergencyWatchdogCheckMs = 0L
+    private var emergencySignalLossLatched = false
 
     init {
         viewModelScope.launch {
@@ -367,6 +370,46 @@ class AxiomViewModel(
                 lastTickMs = now
                 stepPhysicsAndBiometrics(dtSec, now)
             }
+        }
+    }
+
+    private fun checkEmergencyReloadWatchdog(nowMs: Long) {
+        if (nowMs - lastEmergencyWatchdogCheckMs < 1_000L) return
+        lastEmergencyWatchdogCheckMs = nowMs
+
+        val state = _uiState.value
+        val detection = EmergencyReloadRepositoryService.detectSignalLossVector(
+            atlas = state.atlasKnowabilityState,
+            interconnect = state.localInterconnectState,
+            proto = state.protocolOState
+        )
+        if (!detection.signalLossDetected) {
+            emergencySignalLossLatched = false
+            return
+        }
+        if (emergencySignalLossLatched) return
+
+        emergencySignalLossLatched = true
+        val pack = state.protocolOState.emergencyReloadPack
+        if (pack.autoReloadArmed) {
+            triggerEmergencySelfDependencyReload(
+                signalLossTriggered = true,
+                reason = "SIGNAL_LOSS_WATCHDOG_AUTO_RELOAD"
+            )
+        } else {
+            val alertPack = pack.copy(
+                signalLossDetected = true,
+                lastReloadTriggerReason = "SIGNAL_LOSS_DETECTED_AWAITING_ONE_TAP_RELOAD",
+                statusBanner = "SIGNAL LOSS DETECTED [AUTO-RELOAD DISARMED] -> Tap 'Emergency Slice & Reload' to restore 6-Hop Merkle-Mesh!"
+            )
+            _uiState.update {
+                it.copy(protocolOState = it.protocolOState.copy(emergencyReloadPack = alertPack))
+            }
+            appendLog(
+                "EMERG-SIGNAL",
+                "Signal loss detected while Auto-Reload disarmed -> awaiting one-tap reload.",
+                LogSeverity.WARNING
+            )
         }
     }
 
@@ -680,6 +723,7 @@ class AxiomViewModel(
                 atlasKnowabilityState = nextAtlasKnowability
             )
         }
+        checkEmergencyReloadWatchdog(nowMs)
 
         // Auto-Intercept when RULE: IF FAILLOAD POSSIBLE is armed and risk crosses critical threshold
         val failloadPossibleNow = overallFailloadRisk >= 82 ||
@@ -1175,17 +1219,25 @@ class AxiomViewModel(
     }
 
     fun updateMagPressure(value: Float) {
-        val clamped = if (_uiState.value.continuityInterlockEnabled) value.coerceIn(0.0f, 3.0f) else value
-        val remediated = clamped != value
+        val result = PressureBandChecks.checkMagPressure(value, _uiState.value.continuityInterlockEnabled)
+        val clamped = result.value
+        val correction = result.corrections.singleOrNull()
         _uiState.update {
             it.copy(
                 magPressure = clamped,
-                autoRemediatedUniformCount = it.autoRemediatedUniformCount + (if (remediated) 1 else 0),
-                lastContinuityEventSummary = if (remediated) {
-                    "AUTO-CLAMP // magPressure ${"%.2f".format(value)} -> ${"%.2f".format(clamped)} (3D Tunnel Uninterrupted)"
+                autoRemediatedUniformCount = it.autoRemediatedUniformCount + (if (correction != null) 1 else 0),
+                lastContinuityEventSummary = if (correction != null) {
+                    "AUTO-CLAMP // magPressure ${"%.2f".format(correction.requested)} -> ${"%.2f".format(correction.corrected)} (3D Tunnel Uninterrupted)"
                 } else {
                     it.lastContinuityEventSummary
                 }
+            )
+        }
+        correction?.let {
+            appendLog(
+                "PC2-PRESSURE",
+                "Corrected magPressure ${"%.2f".format(it.requested)} -> ${"%.2f".format(it.corrected)}",
+                LogSeverity.WARNING
             )
         }
     }
@@ -1945,17 +1997,26 @@ class AxiomViewModel(
     ) {
         // Switching a manual slider pauses automated stream override so user's manual values stay pinned
         mockBiometricRepository.setStreamingEnabled(false)
+        val result = PressureBandChecks.checkEegBands(EegBandState(delta, theta, alpha, beta, gamma))
+        val checked = result.value
+        val corrections = result.corrections
+        val correctionSummary = corrections.joinToString("; ") {
+            "${it.band} ${"%.2f".format(it.requested)} -> ${"%.2f".format(it.corrected)}"
+        }
         _uiState.update {
             it.copy(
                 mockStreamEnabled = false,
-                eegBands = EegBandState(
-                    delta = delta.coerceIn(0.05f, 1.0f),
-                    theta = theta.coerceIn(0.05f, 1.0f),
-                    alpha = alpha.coerceIn(0.05f, 1.0f),
-                    beta = beta.coerceIn(0.05f, 1.0f),
-                    gamma = gamma.coerceIn(0.05f, 1.0f)
-                )
+                eegBands = checked,
+                autoRemediatedUniformCount = it.autoRemediatedUniformCount + (if (corrections.isNotEmpty()) 1 else 0),
+                lastContinuityEventSummary = if (corrections.isNotEmpty()) {
+                    "PC2-BAND-CORRECTION // $correctionSummary"
+                } else {
+                    it.lastContinuityEventSummary
+                }
             )
+        }
+        if (corrections.isNotEmpty()) {
+            appendLog("PC2-BANDS", "Parallel band checks corrected: $correctionSummary", LogSeverity.WARNING)
         }
     }
 
@@ -3545,6 +3606,7 @@ class AxiomViewModel(
 
             is ProtocolOWireEvent.ToggleEmergencyAutoReloadArmed -> {
                 val nextArmed = !curProto.emergencyReloadPack.autoReloadArmed
+                if (nextArmed) emergencySignalLossLatched = false
                 val updatedPack = curProto.emergencyReloadPack.copy(
                     autoReloadArmed = nextArmed,
                     statusBanner = if (nextArmed) {

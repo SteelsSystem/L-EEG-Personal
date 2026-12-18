@@ -161,6 +161,9 @@ object EmergencyReloadRepositoryService : EmergencySelfDependencyReloadTrigger {
             if (cur.targetNodeCode != next.sourceNodeCode) return false
             if (cur.sourceNodeCode != prev.targetNodeCode) return false
 
+            val expectedSlice = ProtocolOIntegrityCoreEngine.sha256Hex(
+                "SLICE|${cur.hopId}|${cur.sourceNodeCode}->${cur.targetNodeCode}|${cur.sliceSpec}"
+            )
             val expectedFwd = ProtocolOIntegrityCoreEngine.sha256Hex(
                 "FWD_JOINT|${cur.hopId}|${cur.sliceSha256}|${next.sliceSha256}"
             )
@@ -170,14 +173,30 @@ object EmergencyReloadRepositoryService : EmergencySelfDependencyReloadTrigger {
             val expectedMesh = ProtocolOIntegrityCoreEngine.sha256Hex(
                 "MESH_JOINT|${cur.hopId}|$expectedRev|${cur.sliceSha256}|$expectedFwd"
             )
-            if (cur.forwardJointSha256 != expectedFwd ||
+            if (cur.sliceSha256 != expectedSlice ||
+                cur.forwardJointSha256 != expectedFwd ||
                 cur.reverseJointSha256 != expectedRev ||
                 cur.meshJointSha256 != expectedMesh
             ) {
                 return false
             }
         }
-        return true
+
+        val registerHex = hops.first().sliceSpec
+            .split('|')
+            .firstOrNull { it.startsWith("REG_0x200F=") }
+            ?.substringAfter('=')
+            ?: return false
+        val level1Left = ProtocolOIntegrityCoreEngine.sha256Hex(
+            "MERKLE_L1_A|${hops[0].meshJointSha256}|${hops[1].meshJointSha256}|${hops[2].meshJointSha256}"
+        )
+        val level1Right = ProtocolOIntegrityCoreEngine.sha256Hex(
+            "MERKLE_L1_B|${hops[3].meshJointSha256}|${hops[4].meshJointSha256}|${hops[5].meshJointSha256}"
+        )
+        val expectedRoot = ProtocolOIntegrityCoreEngine.sha256Hex(
+            "MERKLE_MESH_ROOT|$level1Left|$level1Right|REG=$registerHex"
+        )
+        return pack.merkleMeshRootSha256 == expectedRoot
     }
 
     /**
@@ -252,21 +271,24 @@ object EmergencyReloadRepositoryService : EmergencySelfDependencyReloadTrigger {
         )
 
         // 3. Slice & pack the 6-hop Relay Vector Ring and Bidirectional Merkle-Mesh
-        val restoredProto = ProtocolOIntegrityCoreEngine.executeEmergencySelfDependencyReload(
+        val restoredProtoWithSignalLoss = ProtocolOIntegrityCoreEngine.executeEmergencySelfDependencyReload(
             currentState = currentProto,
             atlas = restoredAtlas,
             continuitySha256 = continuitySha256,
             signalLossTriggered = signalLossTriggered,
             triggerReason = triggerReason
         )
+        val restoredProto = restoredProtoWithSignalLoss.copy(
+            emergencyReloadPack = restoredProtoWithSignalLoss.emergencyReloadPack.copy(
+                signalLossDetected = false
+            )
+        )
 
         // 4. Verify post-reload signal health register (0x7F01 / 0x3F01 nominal)
         val postDetection = detectSignalLossVector(
             atlas = restoredAtlas,
             interconnect = restoredInterconnect,
-            proto = restoredProto.copy(
-                emergencyReloadPack = restoredProto.emergencyReloadPack.copy(signalLossDetected = false)
-            )
+            proto = restoredProto
         )
 
         val codexEntry = ProtocolOIntegrityCoreEngine.buildProtocolOCodexEntry(restoredProto)

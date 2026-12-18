@@ -267,6 +267,29 @@
           <input id="slider-magpressure" type="range" min="0.0" max="3.0" step="0.05" value="1.20" class="w-full">
         </div>
 
+        <div class="hud-panel p-2 rounded-lg">
+          <label for="pressure-hint-symbol" class="block text-[10px] font-bold tracking-wider uppercase text-cyan-400">
+            Symbolic Pressure Hint • Local Only
+          </label>
+          <div class="flex items-center gap-2 mt-1">
+            <input id="pressure-hint-symbol" type="text" value="1++" aria-label="Pressure hint symbol"
+              class="font-mono text-xs px-2 py-1 rounded w-full"
+              style="background:#05070b;border:1px solid #334155;color:#e2e8f0">
+            <button id="pressure-hint-lookup" type="button" class="px-2 py-1 rounded text-[10px] font-bold"
+              style="background:#00f3ff;color:#05070b">LOOK UP</button>
+          </div>
+          <p id="pressure-hint-result" role="status" aria-live="polite" class="text-[10px] text-emerald-400 mt-1">
+            1++ • Symbolic pressure label only; no numeric threshold or automatic pressure change.
+          </p>
+        </div>
+
+        <div class="hud-panel p-2 rounded-lg">
+          <p id="local-link-index-status" role="status" aria-live="polite" class="text-[10px]">
+            Loading local link index.
+          </p>
+          <button id="local-link-index-clear" type="button" class="text-[10px]">Clear local link index</button>
+        </div>
+
         <!-- Anti-Magnet Boundary Layer Pulse -->
         <div>
           <div class="flex justify-between text-[11px] mb-0.5">
@@ -459,6 +482,7 @@
     Notification
   </div>
 
+  <script src="local-link-index.js"></script>
   <script>
     /* =====================================================================
        GLSL VERTEX & FRAGMENT SHADERS (WITH HEX-REFLEX & SELF-HEAL)
@@ -978,6 +1002,11 @@
       hudVisible: true
     };
 
+    const pressureHintCatalog = new Map([
+      ['1++', 'Symbolic pressure label only; no numeric threshold or automatic pressure change.'],
+      ['Retro 7 Hunt', 'A7:;retro axiom']
+    ]);
+
     const HISTORY_SIZE = 120;
     const frameTimes = new Float32Array(HISTORY_SIZE);
     const integrityHistory = new Float32Array(HISTORY_SIZE);
@@ -1162,6 +1191,16 @@
     document.getElementById('slider-magpressure').addEventListener('input', (e) => {
       state.magPressure = parseFloat(e.target.value);
       document.getElementById('val-magpressure').textContent = state.magPressure.toFixed(2);
+    });
+
+    document.getElementById('pressure-hint-lookup').addEventListener('click', () => {
+      const symbol = document.getElementById('pressure-hint-symbol').value.trim();
+      const hint = pressureHintCatalog.get(symbol);
+      document.getElementById('pressure-hint-result').textContent = hint
+        ? `${symbol} • ${hint}`
+        : symbol
+          ? `NO HINT FOR "${symbol}"`
+          : 'Enter a symbol to look up.';
     });
 
     document.getElementById('slider-antimag').addEventListener('input', (e) => {
