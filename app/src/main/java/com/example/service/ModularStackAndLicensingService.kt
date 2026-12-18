@@ -799,8 +799,8 @@ object ModularStackAndLicensingEngine {
         GlglJsonSonicTensionCertSpec(
             mediaId = "DEV_OFFSERVER",
             dos83FileName = "DEV_OFFS.HTM",
-            targetEnvelope = "HTML \"dev\"offserver Scheduler & Compact Simulator (:3000)",
-            ifAsWhenToHowRule = "IF=Zero_Egress_Sim • AS=Inline_Autodepend • WHEN=All_Fail_To_Failstack • TO=localhost:3000 • HOW=GLGL_JSON_Sonic_Verify",
+            targetEnvelope = "HTML \"dev\"offserver Scheduler & Compact Simulator (:8420)",
+            ifAsWhenToHowRule = "IF=Zero_Egress_Sim • AS=Inline_Autodepend • WHEN=All_Fail_To_Failstack • TO=127.0.0.1:8420 • HOW=GLGL_JSON_Sonic_Verify",
             glglSonicTensionJson = """{"mode":"InTo-APP:DEV:DEPLOY","target":"DEV_OFFS.HTM","scheduler":"QSSU_5_STAGE","tension":1.000,"dep_invert":true}""",
             sizeFootprintLabel = "24 KB Zero-Dep HTML",
             certSealDigestShort = sha256Hex("CERT_DEV_OFFSERVER|GLGL_SONIC_1.000|INVERT_DEP=TRUE|REV=$revisionCount").take(16)
@@ -875,7 +875,7 @@ object ModularStackAndLicensingEngine {
             opcode = "ISA_05",
             mnemonic = "UNICIRC_RESTART",
             structRule = "Unicirc wrap&update -> \"Restart\" - check (Around Unicircl Wrapper In To Android @]default+important ⇄ altoOS[[)",
-            verificationOutcome = "PASS // Unicircle wrapper updated & restart-checked across Android & :3000 daemon",
+            verificationOutcome = "PASS // Unicircle wrapper updated & restart-checked across Android & :8420 daemon",
             integritySealShort = sha256Hex("ISA_05|UNICIRC_WRAP_UPDATE|RESTART_CHECK_PASS|REV=$revisionCount").take(10)
         ),
         MinimalDeployStructInstructionSpec(

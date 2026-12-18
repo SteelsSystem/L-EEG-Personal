@@ -93,11 +93,17 @@ EOF
 chmod +x "${WRAPPER_SCRIPT}"
 
 get_status() {
-  cat "${STATE_FILE}" | tr -d '[:space:]'
+  local v
+  v="$(tr -d '[:space:]' < "${STATE_FILE}")"
+  case "${v}" in
+    ON|OFF) printf '%s' "${v}" ;;
+    *) echo "invalid gate_status '${v}' in ${STATE_FILE}" >&2; return 1 ;;
+  esac
 }
 
 write_preflight_report() {
-  python3 - << 'PYEOF' > "${REPORT_FILE}"
+  local tmp="${REPORT_FILE}.tmp.$$"
+  if ! python3 - << 'PYEOF' > "${tmp}"
 import json
 import time
 
@@ -117,7 +123,7 @@ def enforce_register_0x200f(raw_reg: int) -> dict:
 report = {
     "schema": "STEELS-ODM-TOPOLOGY-v1",
     "deterministic_sync": "v2026.04.12-DET-SYNC",
-    "timestamp": 1775952000,
+    "timestamp": int(time.time()),
     "knowability_gate": {
         "rgb_knowable": True,
         "frq_knowable": True,
@@ -140,6 +146,12 @@ report = {
 }
 print(json.dumps(report, indent=2))
 PYEOF
+  then
+    rm -f "${tmp}"
+    echo "preflight report generation failed" >&2
+    return 1
+  fi
+  mv -f "${tmp}" "${REPORT_FILE}"
 }
 
 ACTION="${1:-STATUS}"
@@ -163,7 +175,11 @@ case "${ACTION^^}" in
     ;;
   TEST|SYNC)
     write_preflight_report
-    "${WRAPPER_SCRIPT}" uname
+    python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["schema"]=="STEELS-ODM-TOPOLOGY-v1" and len(r["domains"])==5' "${REPORT_FILE}" \
+      || { echo "TEST_CONTRACT=FAIL (preflight report invalid)"; exit 1; }
+    OUT="$("${WRAPPER_SCRIPT}" uname)" || { echo "${OUT}"; echo "TEST_CONTRACT=FAIL (wrapper uname)"; exit 1; }
+    printf '%s' "${OUT}" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["ok"] is True; print("WRAPPER_MODE=%s EXECUTED=%s" % (d["mode"], d["executed"]))' \
+      || { echo "TEST_CONTRACT=FAIL (wrapper output)"; exit 1; }
     echo "TEST_CONTRACT=PASS"
     echo "DETERMINISTIC_SYNC_VERSION=v2026.04.12-DET-SYNC"
     ;;
@@ -174,10 +190,14 @@ case "${ACTION^^}" in
       exit 3
     fi
     CMD_ARG="${1:-uname}"
+    if [[ ! "${CMD_ARG}" =~ ^[a-z-]+$ ]]; then
+      echo '{"ok":false,"error":"invalid_command_name"}'
+      exit 2
+    fi
     "${WRAPPER_SCRIPT}" "${CMD_ARG}"
     ;;
   *)
-    echo "Usage: $0 {STATUS|ON|OFF|MAP|TEST|SYNC|RUN <allowlisted_cmd>}"
+    echo "Usage: $0 {STATUS|ON|OFF|MAP|PREFLIGHT|TEST|SYNC|RUN <allowlisted_cmd>}"
     exit 2
     ;;
 esac
