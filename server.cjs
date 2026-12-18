@@ -157,8 +157,9 @@ function createServer(options = {}) {
       }
       const gate = readGate(stateDir);
       const report = readReport(stateDir);
-      sendJson(res, index ? 200 : 503, {
-        status: index ? 'ok' : 'unhealthy',
+      const ready = index && gate.ok && report.ok;
+      sendJson(res, ready ? 200 : 503, {
+        status: ready ? 'ok' : 'unhealthy',
         service: 'steels-odm-local',
         uptimeSeconds: Math.round((Date.now() - startedAt) / 1000),
         checks: {
