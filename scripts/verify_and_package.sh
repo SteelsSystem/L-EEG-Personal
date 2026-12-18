@@ -28,7 +28,7 @@ shell_syntax() {
     bash -n "$f" || { echo "syntax error: $f" >&2; return 1; }
   done
 }
-js_syntax() { node --check server.cjs && node --check app/src/main/assets/local-link-index.js; }
+js_syntax() { node --check server.cjs && node --check tg_bridge.cjs && node --check app/src/main/assets/local-link-index.js; }
 server_tests() { node --test tests/*.test.cjs; }
 asset_integrity() { node tests/asset_integrity.cjs; }
 manifest_policy() {
