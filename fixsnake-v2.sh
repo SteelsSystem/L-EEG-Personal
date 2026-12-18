@@ -8,13 +8,23 @@
 set -Eeuo pipefail
 
 APK_SRC="${1:-./app/build/outputs/apk/debug/app-debug.apk}"
-STAGE_DIR="${HOME}/storage/shared/Download"
+if [[ ! -f "${APK_SRC}" || ! -s "${APK_SRC}" ]]; then
+    echo "[SNAKEFIX] ERROR: APK source is missing or empty: ${APK_SRC}" >&2
+    exit 1
+fi
+
+SHARED_DIR="${HOME}/storage/shared"
+if [[ ! -d "${SHARED_DIR}" || ! -w "${SHARED_DIR}" ]]; then
+    echo "[SNAKEFIX] ERROR: shared storage is unavailable. Run termux-setup-storage and grant access." >&2
+    exit 1
+fi
+STAGE_DIR="${SHARED_DIR}/Download"
 mkdir -p "${STAGE_DIR}"
+[[ -w "${STAGE_DIR}" ]] || { echo "[SNAKEFIX] ERROR: shared Download folder is not writable." >&2; exit 1; }
 
 APK_DEST="$(realpath -m "${STAGE_DIR}/sy4_blockmind_metaeye.apk")"
-if [[ -f "${APK_SRC}" ]]; then
-    cp -f "${APK_SRC}" "${APK_DEST}"
-fi
+cp -f "${APK_SRC}" "${APK_DEST}"
+[[ -s "${APK_DEST}" ]] || { echo "[SNAKEFIX] ERROR: staged APK is empty." >&2; exit 1; }
 
 CONTENT_URI="content://com.termux.files${APK_DEST}"
 echo "[SNAKEFIX] Staged APK      : ${APK_DEST}"

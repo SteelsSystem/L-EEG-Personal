@@ -20,7 +20,7 @@ if [[ ! -f debug.keystore ]]; then
 fi
 
 G=(./gradlew --console=plain -q)
-APK_DIR=app/build/outputs/apk/debug
+APK_DIR=app/build/outputs/apk/offline/debug
 MANIFEST="$APK_DIR/SHA256SUMS"
 
 apksigner() {
@@ -61,11 +61,11 @@ if ! grep -q '^distributionSha256Sum=' gradle/wrapper/gradle-wrapper.properties;
 fi
 case "${1:-all}" in
   check) java -version; "${G[@]}" :app:tasks --group=build >/dev/null && echo "gradle config OK" ;;
-  build) "${G[@]}" :app:assembleDebug; seal; ls -1 "$APK_DIR"/*.apk ;;
+  build) "${G[@]}" :app:assembleOfflineDebug; seal; ls -1 "$APK_DIR"/*.apk ;;
   verify) verify ;;
   install) install_apk ;;
-  test)  "${G[@]}" :app:testDebugUnitTest ;;
-  lint)  "${G[@]}" :app:lintDebug ;;
-  all)   "${G[@]}" :app:testDebugUnitTest :app:assembleDebug; seal; verify ;;
+  test)  "${G[@]}" :app:testOfflineDebugUnitTest ;;
+  lint)  "${G[@]}" :app:lintOfflineDebug ;;
+  all)   "${G[@]}" :app:testOfflineDebugUnitTest :app:assembleOfflineDebug; seal; verify ;;
   *) echo "usage: $0 [check|build|test|lint|all|verify|install]" >&2; exit 2 ;;
 esac

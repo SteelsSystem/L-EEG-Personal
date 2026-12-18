@@ -1,18 +1,24 @@
+'use strict';
+// Local-only dev/ODM server. Default: http://127.0.0.1:8420
+//   GET /api/health  real service health (static root readable, ODM runtime readable)
+//   GET /api/state   validated contents of the ODM runtime (.odm_runtime); 503 if absent
+// Static files: index.html and public/ only. No LAN exposure unless ODM_ALLOW_LAN=1.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-process.stdout.on('error', () => {});
-process.stderr.on('error', () => {});
-process.on('SIGHUP', () => {});
-
-const PORT = Number(process.env.DEV_PORT || 3000);
-const ROOT = __dirname;
+const ROOT = fs.realpathSync(__dirname);
+const PUBLIC_DIR = path.join(ROOT, 'public');
+const DEFAULT_PORT = 8420;
+const SCHEMA = 'STEELS-ODM-TOPOLOGY-v1';
+const GATE_VALUES = new Set(['ON', 'OFF']);
+const MAX_QUERY_LEN = 200;
+const MAX_JSON_BYTES = 256 * 1024;
+const LOOPBACK_HOSTS = new Set(['127.0.0.1', '::1', 'localhost']);
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
-  '.cjs': 'application/javascript; charset=utf-8',
   '.mjs': 'application/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
@@ -21,107 +27,210 @@ const MIME_TYPES = {
   '.jpeg': 'image/jpeg',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
-  '.sh': 'text/plain; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8'
 };
 
-const server = http.createServer((req, res) => {
-  const parsedUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
-  const pathname = decodeURIComponent(parsedUrl.pathname);
-
-  if (pathname === '/api/state' || pathname === '/api/health') {
-    const payload = {
-      status: 'OK',
-      verdict: 'NOTWRONG',
-      githubOut: 'NOTWRONG',
-      controlRoomV8: {
-        title: 'LEX FORENSICA — CONTROL ROOM v8.0 · AI-Forensica · Celoprůmyslová Vizualizace',
-        pipeline: 'FLUID → STRING_STATIC → STATIC/MIND1 → DEEP_FLUID → DEEP/MIND2 → DEFENSE → AnalyticalNode.sign() ↺ LOOP_CYCLE',
-        axioms: 'A1–A6 + A7–A13 Synapses (13/13 = 100%) + TRIPARTITE (Ω > Δ > ◈) + RULE_001 (INPUT_B ≥ 50 chars)',
-        placeholderSync: '10/10 (100% SSOT Bound)',
-        network: 'steelssystem.github.io · 4 PERSONA STATES (index.html, introspect.html, semanticview.html, ambient.html)',
-        hash: 'c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3'
-      },
-      operateOnlyLocalDeviceDeplo: 'operate is if only local device deplo (test:unknown);results [scancheck-ready-set-deploy]',
-      testUnknownProbe: '(test:unknown) -> LOCAL_HW_PROBE[ABI=BIONIC_GLIBC_UNIVERSAL | EGRESS=0 | AIRGAP=127.0.0.1] => VERIFIED_LOCAL_ONLY',
-      testAsAtSatUnknownWord: {
-        rule: 'test as at sat : unknown_word',
-        nlpWordPlantingCheck: 'ForensicNLP.detectWordPlanting("unknown_word") => QUARANTINED_OOV',
-        paraframeSeal: 'PARAFRAME: READONLY (Delusion -> IdentityResponse)',
-        kGateLockSat: 'O(2^(m+n)) Multi-Key Logic Lock => UNSAT_EXTERNAL // LOCAL_PASS',
-        verdict: 'PASS (NOTWRONG)'
-      },
-      minimalDeployStructInstructionSet: {
-        removeMaxDependency: 'PASS (Firebase BOM/AI/AppCheck, Secrets plugin, KSP compiler stripped)',
-        intentRemoveApiKeyReverseSat: 'Intent Remove API KEY in Reverse As in Sat if Present -> Secret non-required for offline [no api key for this app in secret]',
-        learnActAsIfSafe: 'learn act as: if safe -> if (safe) { miscalculus = 0.000; sealed.has = true; mode = OFFLINE_DETERMINISTIC }',
-        stateCoreVerifyIntegritySafe: 'As state core (Verify:integrity_safe) == TRUE // SHA-256 + AES-256-GCM hashFact',
-        unicircWrapUpdateRestartCheck: 'Unicirc wrap&update -> "Restart" - check == PASS (@]default+important ⇄ altoOS[[)',
-        autoSelectAsIfNeeded: 'Imply ADD auto-select feature as: if needed -> Auto-selects Target Media (FLOPPY/APK/OS/DEV) + Alloy (μ_r≤1.003) + Pipeline Stage',
-        loadstateFailForceDenyGate: 'Separate If Loadstate Fails - Lex Forensica verify:Outstatement(only_if rule unknown-knownable fail) Force-deny until last result testing => PASS (LAST_RESULT_TESTED)',
-        selfAttackVerifyWhySafe: '5/5 Adversarial Self-Attack Vectors Repelled (Reverse-SAT No-Key, OOV Quarantine, Failstack Isolation + Force-Deny, O(2^(m+n)) K-Gate Lock, 127.0.0.1 Airgap)',
-        aphantasiaRigidityRemedy: 'Existing Rigidity Articulated (Protective Crystal Anchor vs Pathological Calcification) + 60 FPS Externalized Visual-Spatial Mind-Eye Prosthesis',
-        optimalFailAdequatePerfect: 'Optimal-&-Fail-Adequate-"Perfect"-(logic worse unknown) => Optimal(O(s)=1.000) ⊕ Fail-Adequate(FailstackOnlyVault + Force-Deny) == BOUNDED_SAFE (NOTWRONG)',
-        asIfEquationDynamic: 'E_AsIf(t) = α(t)·Optimal(O(s)=1.000, μ_r(t)) ⊕ (1-α(t))·FailAdequate(FailstackOnlyVault, ForceDeny) ≡ "Perfect"(logic_worse_unknown(t)) == 1.0000 [dE/dt = 0]'
-      },
-      scanCheckReadySetDeploy: {
-        scancheck: 'PASS (Unknown device fingerprinted locally, zero external network)',
-        ready: 'LOCKED ((liccertsec)< == TRUE, DepInvert=TRUE, Failstack Ring Locked)',
-        set: 'BOUND (Around Unicircl Wrapper In To Android @]default+important -> stay able altoOS[[)',
-        deploy: 'LOCAL_DEVICE_ONLY (OS_RPI4.ISO / APK_2684.BIN / FLOPPY14.IMG / DEV_OFFS.HTM -> GITHUB_OUT: NOTWRONG)'
-      },
-      licCertSecAsIf: '(liccertsec)< = License(nosubs!-asis) ⊕ Certification(_cert) ⊕ Security(As-If) == TRUE',
-      unicircleWrapper: 'Around Unicircl Wrapper In To Android @]default+important -> stay able altoOS[[',
-      inlineCompatInput: 'IN_HERE::INLINE_COMPAT[for_here=to_be_in_here]::UNICIRCL[@default+important->altoOS]',
-      dependencyFormula: 'ALL_DEP_INTO = AS_IF(FALSE) -> INVERT(TRUE) :: ZERO_EXT_FETCH',
-      futuresPolicy: '(allow futures) -> IF_ALL_FAIL => FAILSTACK_ONLY[RING_BUFFER_LOCK]',
-      port: PORT,
-      timestamp: new Date().toISOString()
-    };
-    res.writeHead(200, {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'no-store'
-    });
-    res.end(JSON.stringify(payload, null, 2));
-    return;
+function resolvePort(env) {
+  const raw = env.ODM_PORT || env.DEV_PORT;
+  if (raw === undefined || raw === '') return DEFAULT_PORT;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 1 || n > 65535) {
+    throw new Error(`invalid port: ${raw}`);
   }
+  return n;
+}
 
-  let relativePath = pathname === '/' ? '/index.html' : pathname;
-  let candidatePaths = [
-    path.join(ROOT, relativePath),
-    path.join(ROOT, 'public', relativePath)
-  ];
+function resolveHost(env) {
+  const host = env.ODM_HOST || '127.0.0.1';
+  if (!LOOPBACK_HOSTS.has(host) && env.ODM_ALLOW_LAN !== '1') {
+    throw new Error(`refusing non-loopback host ${host}; set ODM_ALLOW_LAN=1 to override explicitly`);
+  }
+  return host;
+}
 
-  let resolvedPath = null;
-  for (const candidate of candidatePaths) {
-    const normalized = path.normalize(candidate);
-    if (!normalized.startsWith(ROOT)) continue;
-    if (fs.existsSync(normalized) && fs.statSync(normalized).isFile()) {
-      resolvedPath = normalized;
-      break;
+function sendJson(res, status, body, req) {
+  const text = JSON.stringify(body, null, 2);
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff'
+  });
+  res.end(req && req.method === 'HEAD' ? undefined : text);
+}
+
+function readGate(stateDir) {
+  const file = path.join(stateDir, 'gate_status');
+  let raw;
+  try {
+    raw = fs.readFileSync(file, 'utf8').trim();
+  } catch (e) {
+    return { ok: false, error: e.code === 'ENOENT' ? 'gate_status_missing' : 'gate_status_unreadable' };
+  }
+  if (!GATE_VALUES.has(raw)) return { ok: false, error: 'gate_status_invalid' };
+  return { ok: true, value: raw };
+}
+
+function readReport(stateDir) {
+  const file = path.join(stateDir, 'odm_preflight_report.json');
+  let st;
+  try {
+    st = fs.statSync(file);
+  } catch (e) {
+    return { ok: false, error: 'preflight_report_missing' };
+  }
+  if (!st.isFile() || st.size > MAX_JSON_BYTES) return { ok: false, error: 'preflight_report_invalid' };
+  try {
+    const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (!data || data.schema !== SCHEMA || !Array.isArray(data.domains)) {
+      return { ok: false, error: 'preflight_report_schema_mismatch' };
     }
+    return { ok: true, data, mtime: st.mtime.toISOString() };
+  } catch (e) {
+    return { ok: false, error: 'preflight_report_unparseable' };
   }
+}
 
-  if (!resolvedPath) {
-    resolvedPath = path.join(ROOT, 'index.html');
+function validateQuery(params) {
+  const q = params.get('q');
+  if (q === null) return { ok: true, value: null };
+  if (q.length > MAX_QUERY_LEN || /[\u0000-\u001f\u007f]/.test(q)) return { ok: false };
+  return { ok: true, value: q };
+}
+
+function resolveStaticFile(pathname) {
+  let decoded;
+  try {
+    decoded = decodeURIComponent(pathname);
+  } catch (e) {
+    return { status: 400 };
   }
+  if (decoded.includes('\0') || decoded.includes('\\')) return { status: 400 };
+  const rel = decoded === '/' ? '/index.html' : decoded;
+  const segments = rel.split('/').filter(Boolean);
+  if (segments.some((s) => s === '..' || s.startsWith('.'))) return { status: 404 };
 
-  fs.readFile(resolvedPath, (err, content) => {
-    if (err) {
-      res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end('Internal Server Error');
+  const candidates = [];
+  if (rel === '/index.html') candidates.push(path.join(ROOT, 'index.html'));
+  candidates.push(path.join(PUBLIC_DIR, ...segments));
+  for (const candidate of candidates) {
+    let real;
+    try {
+      real = fs.realpathSync(candidate);
+    } catch (e) {
+      continue;
+    }
+    const allowed =
+      real === path.join(ROOT, 'index.html') || real.startsWith(PUBLIC_DIR + path.sep);
+    if (allowed && fs.statSync(real).isFile()) return { status: 200, file: real };
+  }
+  // SPA fallback only for extension-less routes
+  if (!path.extname(rel)) return { status: 200, file: path.join(ROOT, 'index.html') };
+  return { status: 404 };
+}
+
+function createServer(options = {}) {
+  const env = options.env || process.env;
+  const stateDir = path.resolve(options.stateDir || env.ODM_STATE_DIR || path.join(ROOT, '.odm_runtime'));
+  const startedAt = Date.now();
+
+  const server = http.createServer((req, res) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      res.writeHead(405, { Allow: 'GET, HEAD', 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Method Not Allowed');
       return;
     }
-    const ext = path.extname(resolvedPath).toLowerCase();
-    const contentType = MIME_TYPES[ext] || 'application/octet-stream';
-    res.writeHead(200, {
-      'Content-Type': contentType,
-      'Cache-Control': 'no-cache'
-    });
-    res.end(content);
-  });
-});
+    let url;
+    try {
+      url = new URL(req.url || '/', 'http://127.0.0.1');
+    } catch (e) {
+      res.writeHead(400);
+      res.end('Bad Request');
+      return;
+    }
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`["dev"offserver] Listening on http://0.0.0.0:${PORT} (GITHUB_OUT: NOTWRONG)`);
-});
+    if (url.pathname === '/api/health') {
+      let index = true;
+      try {
+        fs.accessSync(path.join(ROOT, 'index.html'), fs.constants.R_OK);
+      } catch (e) {
+        index = false;
+      }
+      const gate = readGate(stateDir);
+      const report = readReport(stateDir);
+      const ready = index && gate.ok && report.ok;
+      sendJson(res, ready ? 200 : 503, {
+        status: ready ? 'ok' : 'unhealthy',
+        service: 'steels-odm-local',
+        uptimeSeconds: Math.round((Date.now() - startedAt) / 1000),
+        checks: {
+          staticRoot: index ? 'ok' : 'index_html_unreadable',
+          odmGate: gate.ok ? gate.value : gate.error,
+          odmPreflightReport: report.ok ? 'ok' : report.error
+        },
+        timestamp: new Date().toISOString()
+      }, req);
+      return;
+    }
+
+    if (url.pathname === '/api/state') {
+      const q = validateQuery(url.searchParams);
+      if (!q.ok) {
+        sendJson(res, 400, { ok: false, error: 'invalid_query' }, req);
+        return;
+      }
+      const gate = readGate(stateDir);
+      const report = readReport(stateDir);
+      if (!gate.ok || !report.ok) {
+        sendJson(res, 503, {
+          ok: false,
+          available: false,
+          error: 'odm_runtime_unavailable',
+          details: { gate: gate.ok ? 'ok' : gate.error, report: report.ok ? 'ok' : report.error },
+          hint: 'Run: ./odm_stack_ctl.sh PREFLIGHT'
+        }, req);
+        return;
+      }
+      sendJson(res, 200, {
+        ok: true,
+        available: true,
+        gateStatus: gate.value,
+        query: q.value,
+        report: report.data,
+        reportModified: report.mtime,
+        timestamp: new Date().toISOString()
+      }, req);
+      return;
+    }
+
+    const found = resolveStaticFile(url.pathname);
+    if (found.status !== 200) {
+      res.writeHead(found.status, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end(found.status === 400 ? 'Bad Request' : 'Not Found');
+      return;
+    }
+    fs.readFile(found.file, (err, content) => {
+      if (err) {
+        res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Internal Server Error');
+        return;
+      }
+      res.writeHead(200, {
+        'Content-Type': MIME_TYPES[path.extname(found.file).toLowerCase()] || 'application/octet-stream',
+        'Cache-Control': 'no-cache',
+        'X-Content-Type-Options': 'nosniff'
+      });
+      res.end(req.method === 'HEAD' ? undefined : content);
+    });
+  });
+  return server;
+}
+
+module.exports = { createServer, resolvePort, resolveHost, DEFAULT_PORT };
+
+if (require.main === module) {
+  const port = resolvePort(process.env);
+  const host = resolveHost(process.env);
+  createServer().listen(port, host, () => {
+    console.log(`[odm-server] Listening on http://${host}:${port}`);
+  });
+}

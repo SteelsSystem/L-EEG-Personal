@@ -23,4 +23,28 @@
 | **`ISA_10`** | `OPT_FAIL_ADEQUATE` | `Optimal-&-Fail-Adequate-"Perfect"-(logic worse unknown)` — Bounded Resilience under Worst-Case Unknown Logic | **PASS** — `Optimal(O(s)=1.000) ⊕ Fail-Adequate(FailstackOnlyVault + Force-Deny)` guarantees `"Perfect"` bounded safety |
 | **`ISA_11`** | `AS_IF_EQ_DYNAMIC` | `as if eqution dynamic` — $\mathcal{E}_{\text{As-If}}(t) = \alpha(t)\cdot\text{Optimal}(t) \oplus (1-\alpha(t))\cdot\text{FailAdequate}(t) \equiv \text{"Perfect"}(t)$ | **PASS** — 60 Hz conservation law ($d\mathcal{E}/dt = 0$) shifts load between `Optimal` and `FailstackOnlyVault` without drift |
 
-See [`README.MD`](./README.MD) and [`SECURITY.md`](./SECURITY.md) for the complete **Lex Forensica Baselina**, **Control Room v8.0**, **I-X-O Forensic Tensor**, **Covert Gates (`≤ 1.67×` area, `< 10%` channel doping) + K-Gate Lock ($\mathcal{O}(2^{m+n})$ SAT resistance)**, and **`overhaul_termux.sh`** (`needle-discord-metacog`) specification.
+### Unicircle Symbolic Pressure Hint
+
+The local pressure-hint lookup recognizes `1++` as a symbolic label, not a numeric threshold. Unknown symbols return an explicit no-hint result. Looking up a symbol does not change the `magPressure` slider or shader input, write to logs, or send data over Bluetooth or the network. PC2 pressure checks validate all five EEG bands independently in one batch; out-of-range or non-finite bands are corrected to `0.05..1.0` and logged. `magPressure` remains clamped to `0.0..3.0` only while the continuity interlock is enabled, with corrections recorded in the in-app event log.
+
+The bundled profiler maintains a local index of links it observes, including dynamically created links. Temporary blob downloads retain only their filename; supported durable URLs and link text are stored locally, without fetching them. The index is limited to 200 entries and can be cleared in the profiler. Storage errors are displayed there.
+
+### Local ODM server (default `127.0.0.1:8420`)
+
+`node server.cjs` serves `index.html` and `public/` only, bound to loopback. Port: `ODM_PORT` (default **8420**; `DEV_PORT` accepted). A non-loopback `ODM_HOST` is refused unless `ODM_ALLOW_LAN=1`.
+
+- `GET /api/health` — real checks: static root readable, ODM gate and preflight report status (`200 ok` / `503 unhealthy`).
+- `GET /api/state[?q=...]` — returns the validated `.odm_runtime` (`gate_status` = `ON|OFF`, `odm_preflight_report.json` with schema `STEELS-ODM-TOPOLOGY-v1`). Returns `503` with the reason if the runtime is missing or invalid; nothing is fabricated. `q` is limited to 200 printable characters.
+- `./odm_stack_ctl.sh STATUS|ON|OFF|PREFLIGHT|TEST|RUN <cmd>` — `RUN` requires gate `ON` (exit 3 otherwise) and only allowlisted commands. Outside Termux the wrapper reports `mode: desktop_simulator, executed: false`; it does not run the command. `TEST` fails unless the report and wrapper output validate.
+- `scripts/deploy_termux_proot.sh [start|stop|status|env]` — detects Termux vs proot, starts the server and reports ready only after `/api/health` answers.
+- `scripts/verify_and_package.sh [--android]` — shell/JS syntax, `node --test tests/*.test.cjs`, offline asset integrity, manifest policy (no `INTERNET`, no global cleartext), optional Gradle unit tests.
+
+The provider-neutral container and host deploy/rollback requirements are documented in [`deploy/README.md`](./deploy/README.md). `/api/health` returns ready only when the static root and valid runtime gate/report are present. The host must keep runtime endpoints behind its existing HTTPS and authenticated access-control layer.
+
+The app declares no `INTERNET` permission, so `FREE_LOCAL_ODM_LOOPBACK` and the cloud presets in `NetworkProbePreset` cannot reach the network from the APK until networking is added deliberately. `public/assets/aistudio/*` are exported reference snapshots (the Gemini HTML is a saved chat page, the profiler copy there loads CDNs); only `app/src/main/assets/webgl_stress_tester_*.html` is bundled and offline.
+
+### Build, dependency check, and install
+
+Use `bash scripts/build_install.sh --check-only` to resolve app dependencies, `bash scripts/build_install.sh --tests` to test and build a debug APK, or add `--install adb` to install on one authorized device. It verifies all ABI/universal APKs share the same signer; private local stage events and public APK/signer fingerprints are stored in `build/logs/`, never signing secrets. In Termux, configure Java 17+, Gradle 9.3.1+, Android SDK API 36 and build-tools first; run `termux-setup-storage`, then use `bash scripts/build_install.sh --install termux` to hand the verified APK to Android's installer. A workstation-built APK can be handed off with `bash fixsnake-v2.sh /path/to/verified.apk`. Release builds require `KEYSTORE_PATH`, `STORE_PASSWORD`, and `KEY_PASSWORD` from the environment. See [`README.MD`](./README.MD#6-android-dependency-check-apk-build-and-install) for full steps.
+
+See [`docs/SHIELD_LOWSTACK_WIKI.md`](./docs/SHIELD_LOWSTACK_WIKI.md) for the architecture wiki covering the **Tripartite Authority Gate (`Ω > Δ > ◈`)**, **4-Phase Elenchus Intercycle Checks**, **Dual-Secured Shield-Lowstack Policy**, and **Local Link Index**, and see [`README.MD`](./README.MD) and [`SECURITY.md`](./SECURITY.md) for the complete **Lex Forensica Baselina**, **Control Room v8.0**, **I-X-O Forensic Tensor**, **Covert Gates (`≤ 1.67×` area, `< 10%` channel doping) + K-Gate Lock ($\mathcal{O}(2^{m+n})$ SAT resistance)**, and **`overhaul_termux.sh`** (`needle-discord-metacog`) specification.

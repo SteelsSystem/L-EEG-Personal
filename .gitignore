@@ -16,3 +16,5 @@
 local.properties
 .env
 debug.keystore
+SHA256SUMS.manifest
+.odm_runtime/
