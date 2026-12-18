@@ -73,10 +73,10 @@
 | `app/src/main/java/com/example/service/TripartiteAuthorityGate.kt` | `8c28659f6cc8fd26da0967a3ee5c0ffc743c4baee13d633bd3bc6e9546b501e8` |
 | `app/src/main/java/com/example/service/ShieldLowstackPolicy.kt` | `898a03f11cb7ebdf36bbac660408f7c3a6923ef1d90e3a1307aa1a3152c1658f` |
 | `app/src/main/assets/local-link-index.js` | `dbdd068e3b879b0fb40c658a2fb2811067dc9a5d5026ebc57aba1da6fe69b81d` |
-| `app/src/main/assets/webgl_stress_tester_glsl_profiler_time_c9677a6f.html` | `3c93059e19e582b3024c201dcadf2377bccf028187072937efbd75fc1378192c` |
+| `app/src/main/assets/webgl_stress_tester_glsl_profiler_time_c9677a6f.html` | `e0c2eb855ecd2d91b6ce553ac9fa3a64a72251987a325a71ae9b097c3a3ab56c` |
 | `app/src/test/java/com/example/TripartiteAuthorityGateTest.kt` | `75d4b412dd5abf9f00e0a3d5d2dfee87408601c6c7c0b9f68ce59269e5fb550c` |
 | `app/src/test/java/com/example/ShieldLowstackPolicyTest.kt` | `0de5391b6f73fb6cb3d4c8934c0d6811b132a2bd9c4cbd93d7776877a15c38fb` |
-| `app/src/test/java/com/example/UnicirclePressureHintLookupTest.kt` | `295f06d49b51fdd255b7a0a63cb45510829b139c71b048c26271596f38321ce3` |
+| `app/src/test/java/com/example/UnicirclePressureHintLookupTest.kt` | `0c157da084a25a90d58f18d8b2860e791e7cc5681722c684fc827954d9b0cd8a` |
 
 - **Bit-Parity Assertions**:
   - `UnicirclePressureHintLookup.DEFAULT_SYMBOL` (`1++`) and `DEFAULT_HINT` match `pressureHintCatalog` in `webgl_stress_tester_glsl_profiler_time_c9677a6f.html:998`.
