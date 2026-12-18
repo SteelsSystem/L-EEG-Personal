@@ -10,7 +10,13 @@ object UnicirclePressureHintLookup {
     const val DEFAULT_HINT =
         "Symbolic pressure label only; no numeric threshold or automatic pressure change."
 
-    private val hints = mapOf(DEFAULT_SYMBOL to DEFAULT_HINT)
+    const val RETRO_HUNT_SYMBOL = "Retro 7 Hunt"
+    const val RETRO_HUNT_HINT = "A7:;retro axiom"
+
+    private val hints = mapOf(
+        DEFAULT_SYMBOL to DEFAULT_HINT,
+        RETRO_HUNT_SYMBOL to RETRO_HUNT_HINT
+    )
 
     fun lookup(input: String): PressureHintLookupResult {
         val symbol = input.trim()
