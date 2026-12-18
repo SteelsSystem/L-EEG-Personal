@@ -79,21 +79,39 @@ test('/api/state reflects real gate and report; rejects invalid values', async (
 
 test('/api/health reports real ODM runtime checks', async () => {
   await withServer(makeState(), async (port) => {
-    const j = JSON.parse((await get(port, '/api/health')).body);
-    assert.equal(j.status, 'ok');
+    const r = await get(port, '/api/health');
+    const j = JSON.parse(r.body);
+    assert.equal(r.status, 503);
+    assert.equal(j.status, 'unhealthy');
     assert.equal(j.checks.odmGate, 'gate_status_missing');
+    assert.equal(j.checks.odmPreflightReport, 'preflight_report_missing');
   });
   await withServer(makeState('OFF', GOOD_REPORT), async (port) => {
-    const j = JSON.parse((await get(port, '/api/health')).body);
+    const r = await get(port, '/api/health');
+    const j = JSON.parse(r.body);
+    assert.equal(r.status, 200);
+    assert.equal(j.status, 'ok');
     assert.equal(j.checks.odmGate, 'OFF');
     assert.equal(j.checks.odmPreflightReport, 'ok');
   });
+});
+
+test('/api/health stays unready when runtime gate or report is invalid', async () => {
+  for (const stateDir of [makeState('MAYBE', GOOD_REPORT), makeState('OFF', '{"schema":"other"}')]) {
+    await withServer(stateDir, async (port) => {
+      const r = await get(port, '/api/health');
+      assert.equal(r.status, 503);
+      assert.equal(JSON.parse(r.body).status, 'unhealthy');
+    });
+  }
 });
 
 test('static serving blocks traversal, dotfiles, sibling-prefix and non-GET', async () => {
   await withServer(makeState(), async (port) => {
     const index = await get(port, '/');
     assert.equal(index.status, 200);
+    assert.match(index.headers['content-type'], /^text\/html/);
+    assert.match(index.body, /<!doctype html>/i);
     for (const p of [
       '/../server.cjs',
       '/%2e%2e/server.cjs',

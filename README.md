@@ -37,7 +37,9 @@ The bundled profiler maintains a local index of links it observes, including dyn
 - `GET /api/state[?q=...]` — returns the validated `.odm_runtime` (`gate_status` = `ON|OFF`, `odm_preflight_report.json` with schema `STEELS-ODM-TOPOLOGY-v1`). Returns `503` with the reason if the runtime is missing or invalid; nothing is fabricated. `q` is limited to 200 printable characters.
 - `./odm_stack_ctl.sh STATUS|ON|OFF|PREFLIGHT|TEST|RUN <cmd>` — `RUN` requires gate `ON` (exit 3 otherwise) and only allowlisted commands. Outside Termux the wrapper reports `mode: desktop_simulator, executed: false`; it does not run the command. `TEST` fails unless the report and wrapper output validate.
 - `scripts/deploy_termux_proot.sh [start|stop|status|env]` — detects Termux vs proot, starts the server and reports ready only after `/api/health` answers.
-- `scripts/verify_and_package.sh [--android]` — shell/JS syntax, `node --test tests/`, offline asset integrity, manifest policy (no `INTERNET`, no global cleartext), optional Gradle unit tests.
+- `scripts/verify_and_package.sh [--android]` — shell/JS syntax, `node --test tests/*.test.cjs`, offline asset integrity, manifest policy (no `INTERNET`, no global cleartext), optional Gradle unit tests.
+
+The provider-neutral container and host deploy/rollback requirements are documented in [`deploy/README.md`](./deploy/README.md). `/api/health` returns ready only when the static root and valid runtime gate/report are present. The host must keep runtime endpoints behind its existing HTTPS and authenticated access-control layer.
 
 The app declares no `INTERNET` permission, so `FREE_LOCAL_ODM_LOOPBACK` and the cloud presets in `NetworkProbePreset` cannot reach the network from the APK until networking is added deliberately. `public/assets/aistudio/*` are exported reference snapshots (the Gemini HTML is a saved chat page, the profiler copy there loads CDNs); only `app/src/main/assets/webgl_stress_tester_*.html` is bundled and offline.
 

@@ -22,9 +22,9 @@ fi
 G=(./gradlew --console=plain -q)
 case "${1:-all}" in
   check) java -version; "${G[@]}" :app:tasks --group=build >/dev/null && echo "gradle config OK" ;;
-  build) "${G[@]}" :app:assembleDebug; ls -1 app/build/outputs/apk/debug/*.apk ;;
-  test)  "${G[@]}" :app:testDebugUnitTest ;;
-  lint)  "${G[@]}" :app:lintDebug ;;
-  all)   "${G[@]}" :app:testDebugUnitTest :app:assembleDebug; ls -1 app/build/outputs/apk/debug/*.apk ;;
+  build) "${G[@]}" :app:assembleOfflineDebug; ls -1 app/build/outputs/apk/offline/debug/*.apk ;;
+  test)  "${G[@]}" :app:testOfflineDebugUnitTest ;;
+  lint)  "${G[@]}" :app:lintOfflineDebug ;;
+  all)   "${G[@]}" :app:testOfflineDebugUnitTest :app:assembleOfflineDebug; ls -1 app/build/outputs/apk/offline/debug/*.apk ;;
   *) echo "usage: $0 [check|build|test|lint|all]" >&2; exit 2 ;;
 esac
