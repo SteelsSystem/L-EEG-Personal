@@ -29,7 +29,7 @@ shell_syntax() {
   done
 }
 js_syntax() { node --check server.cjs && node --check app/src/main/assets/local-link-index.js; }
-server_tests() { node --test tests/; }
+server_tests() { node --test tests/*.test.cjs; }
 asset_integrity() { node tests/asset_integrity.cjs; }
 manifest_policy() {
   local m=app/src/main/AndroidManifest.xml
