@@ -18,9 +18,10 @@ Offline, zero-secret Android app and local control room for EEG-band visualisati
 
 **SY4-EEG Hex-Reflex & AGSL Chromatic Engine** (`shader/AxiomShaders.kt`, `ui/components/GlslViewport.kt`, `ui/components/ShaderEffectModifier.kt`)
 
-- Three GLSL shader presets: Hex-Reflex Tunnel, Mandelbulb (~power 8), and 3D Voronoi Lattice.
+- Four GLSL shader presets: Hex-Reflex Tunnel, Mandelbulb (~power 8), 3D Voronoi Lattice, and Crystal Neural.
 - Compose Canvas viewport with orbital touch camera, Core Tension harmonic strings, and an open-aperture Cant O-Ring.
 - Hardware AGSL `RuntimeShader` distortion (shear, barrel warp, RGB split) on Android 13+ (API 33+), with Canvas overlay fallback on API 24–32.
+- Standalone interactive WebGL Crystal Neural visualization: [`docs/crystal-neural.html`](docs/crystal-neural.html).
 
 ## Safety model
 
@@ -53,7 +54,7 @@ Release builds need `KEYSTORE_PATH`, `STORE_PASSWORD` and `KEY_PASSWORD` from th
 
 ## Documentation
 
-- [Architecture wiki](./docs/wiki.html) (offline), [PDF](./docs/wiki.pdf) and [Markdown source](./docs/SHIELD_LOWSTACK_WIKI.md)
+- [Wiki home](./docs/index.html) (multi-page, hosted on GitHub Pages), [single-page wiki](./docs/wiki.html) (offline), [PDF](./docs/wiki.pdf) and [Markdown source](./docs/SHIELD_LOWSTACK_WIKI.md)
 - [Local deploy](./docs/LOCAL_DEPLOY.md) and [deploy/README.md](./deploy/README.md)
 - [Full specification](./README.MD) and [SECURITY.md](./SECURITY.md)
 - [Terms](./TERMS_AND_CONDITIONS.md) and [Code of conduct](./CODE_OF_CONDUCT.md)
