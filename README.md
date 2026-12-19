@@ -14,6 +14,14 @@ Offline, zero-secret Android app and local control room for EEG-band visualisati
 | Telegram bridge | Off by default; read-only `/health` and `/status` |
 | CI | `.github/workflows/android.yml` (build, unit test, seal, emulator install) and `.github/workflows/readme-watch.yml` (README checks) |
 
+## Visual Engine Spotlight
+
+**SY4-EEG Hex-Reflex & AGSL Chromatic Engine** (`shader/AxiomShaders.kt`, `ui/components/GlslViewport.kt`, `ui/components/ShaderEffectModifier.kt`)
+
+- Three GLSL shader presets: Hex-Reflex Tunnel, Mandelbulb (~power 8), and 3D Voronoi Lattice.
+- Compose Canvas viewport with orbital touch camera, Core Tension harmonic strings, and an open-aperture Cant O-Ring.
+- Hardware AGSL `RuntimeShader` distortion (shear, barrel warp, RGB split) on Android 13+ (API 33+), with Canvas overlay fallback on API 24–32.
+
 ## Safety model
 
 - **Tripartite Authority Gate** ranks Moral (Ω) over Press/Media (Δ) over Institutional (◈). A static veto or missing human check gives `FORCE_DENY`; a clean pass gives `ALLOW_SIGN`.
