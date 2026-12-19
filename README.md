@@ -53,7 +53,7 @@ Release builds need `KEYSTORE_PATH`, `STORE_PASSWORD` and `KEY_PASSWORD` from th
 
 ## Documentation
 
-- [Architecture wiki](./docs/wiki.html) (offline), [PDF](./docs/wiki.pdf) and [Markdown source](./docs/SHIELD_LOWSTACK_WIKI.md)
+- [Wiki home](./docs/index.html) (multi-page, hosted on GitHub Pages), [single-page wiki](./docs/wiki.html) (offline), [PDF](./docs/wiki.pdf) and [Markdown source](./docs/SHIELD_LOWSTACK_WIKI.md)
 - [Local deploy](./docs/LOCAL_DEPLOY.md) and [deploy/README.md](./deploy/README.md)
 - [Full specification](./README.MD) and [SECURITY.md](./SECURITY.md)
 - [Terms](./TERMS_AND_CONDITIONS.md) and [Code of conduct](./CODE_OF_CONDUCT.md)
