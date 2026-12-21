@@ -11,9 +11,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   e2e:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       ANDROID_USER_HOME: /home/runner/.android
       ANDROID_EMULATOR_HOME: /home/runner/.android
