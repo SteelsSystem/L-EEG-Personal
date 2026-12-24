@@ -3,6 +3,8 @@ package com.example
 import com.example.data.SpectRoomEntity
 import com.example.data.SpectStatEntity
 import com.example.model.ForwardTunnelParseResult
+import com.example.model.ShaderPreset
+import com.example.shader.AxiomShaders
 import com.example.service.AsCoreStreamProfile
 import com.example.service.DefaultAsCoreRgbBiometricStreamService
 import com.example.service.LocalOnlyPathsInterconnectEngine
@@ -14,6 +16,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ExampleUnitTest {
+    @Test
+    fun crystalNeuralShader_isAvailableAsAnIndependentPreset() {
+        assertTrue(ShaderPreset.entries.contains(ShaderPreset.CRYSTAL_NEURAL))
+        assertEquals("crystal_neural", ShaderPreset.CRYSTAL_NEURAL.key)
+        assertTrue(AxiomShaders.getSourceForPreset(ShaderPreset.CRYSTAL_NEURAL).contains("crystalVoronoi"))
+    }
+
     @Test
     fun spectRoomEntity_andContinuityInterlockDefaults_areValid() {
         val state = AxiomUiState()
@@ -434,6 +443,11 @@ class ExampleUnitTest {
         // 7. EmergencyReloadRepositoryService: O(1) 16-bit signal-loss detection & one-tap reload
         val repoService = com.example.service.EmergencyReloadRepositoryService
         assertTrue(repoService.verifyMerkleMeshIntegrity(pack))
+        assertFalse(
+            repoService.verifyMerkleMeshIntegrity(
+                pack.copy(merkleMeshRootSha256 = "0".repeat(64))
+            )
+        )
 
         val degradedAtlas = atlas.copy(
             rgbKnowable = false,
@@ -466,6 +480,14 @@ class ExampleUnitTest {
         )
         assertFalse(reloadBundle.detectionSnapshot.signalLossDetected)
         assertEquals("0x7F01", reloadBundle.detectionSnapshot.signalHealthMaskHex)
+        assertFalse(reloadBundle.restoredProtocolO.emergencyReloadPack.signalLossDetected)
+        assertFalse(
+            repoService.detectSignalLossVector(
+                atlas = reloadBundle.restoredAtlas,
+                interconnect = reloadBundle.restoredInterconnect,
+                proto = reloadBundle.restoredProtocolO
+            ).signalLossDetected
+        )
         assertTrue(reloadBundle.restoredAtlas.rgbKnowable)
         assertTrue(reloadBundle.restoredAtlas.frqKnowable)
         assertFalse(reloadBundle.restoredAtlas.asAtlasRedActive)

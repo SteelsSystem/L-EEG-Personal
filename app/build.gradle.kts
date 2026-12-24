@@ -21,15 +21,61 @@ android {
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
+  // Network capability is a build-time choice: offline (no INTERNET), lan, online.
+  flavorDimensions += "net"
+  productFlavors {
+    create("offline") {
+      dimension = "net"
+      buildConfigField("String", "NET_PROFILE", "\"OFFLINE\"")
+    }
+    create("lan") {
+      dimension = "net"
+      applicationIdSuffix = ".lan"
+      versionNameSuffix = "-lan"
+      buildConfigField("String", "NET_PROFILE", "\"LAN\"")
+    }
+    create("online") {
+      dimension = "net"
+      applicationIdSuffix = ".online"
+      versionNameSuffix = "-online"
+      buildConfigField("String", "NET_PROFILE", "\"ONLINE\"")
+    }
+  }
+
+  // Produce signed APK variants for both 32-bit and 64-bit Android devices.
+  // A universal APK remains available for forks that distribute a single artifact.
+  splits {
+    abi {
+      isEnable = true
+      reset()
+      include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+      isUniversalApk = true
+    }
+  }
+
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,
   // and updating Android apps in AI Studio.
   signingConfigs {
     create("release") {
-      val keystorePath = System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks"
+      val keystorePath =
+        System.getenv("KEYSTORE_PATH")
+          ?: providers.gradleProperty("KEYSTORE_PATH").orNull
+          ?: "${rootDir}/my-upload-key.jks"
+      val storePasswordValue =
+        System.getenv("STORE_PASSWORD")
+          ?: providers.gradleProperty("STORE_PASSWORD").orNull
+      val keyAliasValue =
+        System.getenv("KEY_ALIAS")
+          ?: providers.gradleProperty("KEY_ALIAS").orNull
+          ?: "upload"
+      val keyPasswordValue =
+        System.getenv("KEY_PASSWORD")
+          ?: providers.gradleProperty("KEY_PASSWORD").orNull
+
       storeFile = file(keystorePath)
-      storePassword = System.getenv("STORE_PASSWORD")
-      keyAlias = "upload"
-      keyPassword = System.getenv("KEY_PASSWORD")
+      if (!storePasswordValue.isNullOrBlank()) storePassword = storePasswordValue
+      keyAlias = keyAliasValue
+      if (!keyPasswordValue.isNullOrBlank()) keyPassword = keyPasswordValue
     }
     create("debugConfig") {
       storeFile = file("${rootDir}/debug.keystore")

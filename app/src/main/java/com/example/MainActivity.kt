@@ -1,11 +1,9 @@
 package com.example
 
-import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -47,6 +45,7 @@ import com.example.data.SpectRepository
 import com.example.model.HudTab
 import com.example.sensor.BiometricSensorEngine
 import com.example.service.ProtocolOWireEvent
+import com.example.service.ShieldLowstackPolicy
 import com.example.ui.components.AsIfScreenShareBestWorkModal
 import com.example.ui.components.AxiomBottomNavigationDock
 import com.example.ui.components.AxiomGlSurfaceViewport
@@ -88,6 +87,11 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        configureOfflineZeroSecretIntentGuard(this, intent)
+    }
 }
 
 /**
@@ -96,15 +100,17 @@ class MainActivity : ComponentActivity() {
  * Strips any inbound API key or debug secret token from the launching Intent and SharedPreferences.
  */
 private fun configureOfflineZeroSecretIntentGuard(context: Context, intent: Intent?) {
-    val forbiddenKeys = listOf(
-        "api_key",
-        "API_KEY",
-        "GEMINI_API_KEY",
-        "GOOGLE_API_KEY",
-        "app_check_debug_token",
-        "secret",
-        "SECRET"
-    )
+    val forbiddenKeys = (
+        listOf(
+            "api_key",
+            "API_KEY",
+            "GEMINI_API_KEY",
+            "GOOGLE_API_KEY",
+            "app_check_debug_token",
+            "secret",
+            "SECRET"
+        ) + ShieldLowstackPolicy.findForbiddenIntentKeys(intent?.extras?.keySet().orEmpty())
+    ).distinct()
     forbiddenKeys.forEach { key ->
         if (intent?.hasExtra(key) == true) {
             intent.removeExtra(key)
@@ -347,13 +353,8 @@ fun Sy4EegAxiomApp(
                                 onUpdateGamma = { viewModel.updateEegBands(gamma = it) },
                                 onApplyBiometricPreset = viewModel::applyBiometricPreset,
                                 onTriggerBleScan = {
-                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !sensorEngine.hasBlePermissions()) {
-                                        blePermissionLauncher.launch(
-                                            arrayOf(
-                                                Manifest.permission.BLUETOOTH_SCAN,
-                                                Manifest.permission.BLUETOOTH_CONNECT
-                                            )
-                                        )
+                                    if (!sensorEngine.hasBlePermissions()) {
+                                        blePermissionLauncher.launch(sensorEngine.requiredBlePermissions())
                                     } else {
                                         sensorEngine.toggleBleNeuroScan()
                                     }

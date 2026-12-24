@@ -1,4 +1,4 @@
-# Verification, Forensic Integrity & Local Execution Blueprint (`README.MD`)
+# Verification, Forensic Integrity & Local Execution Blueprint (`SPECIFICATION.md`)
 
 - **Protocol Seal**: `WWWH · U · S · S` (Universal System Specification)
 - **Forensic Baseline & Override Stack**: `Lex Forensica Baselina` & `O(L-Archetype)-to-Override` Stacks (`O(s) = (b0 × b1 × b2 × b3) × anom × over`)
@@ -255,3 +255,64 @@ fi
 
 - **Zero Recurring Subscriptions (`TC-02`)**: `recurringSubscriptionFeeUsd = 0.00f` forever across `[Personal account:DEV]` and the Decaying Global Bond tier ($B(t) = B_0 \cdot e^{-\lambda t}$).
 - **Local-Only Paths (`1+ /Own/Dev/Logic_States`)**: Enforces `check:pass:true_only` across `DEST-1..4`, `SPECTRoom` SQLite, and local asset bundles with zero external egress.
+
+## 6. Android dependency check, APK build, and install
+
+Use the guarded runner for local Linux/macOS terminals or from a Termux shell with a Java 17+ JDK, Gradle 9.3.1+ (system Gradle or wrapper), Android SDK API 36, and Android build-tools installed. It resolves the app's runtime dependency graph before building, verifies every generated ABI/universal APK, requires the same signer certificate across outputs, records SHA-256 fingerprints, and only installs when an install target is explicitly requested. Each run writes private, local `BUILD_AGENT` stage events under `build/logs/`; passwords and private keys are never written to that event log.
+
+```bash
+# Check whether dependencies can be resolved without building.
+bash scripts/build_install.sh --check-only
+
+# Resolve dependencies, run unit tests, and build the debug APK.
+bash scripts/build_install.sh --tests
+
+# Install to one authorized USB/Wi-Fi adb device.
+bash scripts/build_install.sh --install adb
+# With multiple devices:
+bash scripts/build_install.sh --install adb --device DEVICE_SERIAL
+
+# Build a signed release APK (provide secrets through the shell, never source them into Git).
+export KEYSTORE_PATH="$HOME/keys/upload.jks"
+read -rsp 'Keystore password: ' STORE_PASSWORD; export STORE_PASSWORD; echo
+read -rsp 'Key password: ' KEY_PASSWORD; export KEY_PASSWORD; echo
+bash scripts/build_install.sh --variant release
+unset STORE_PASSWORD KEY_PASSWORD
+```
+
+For Termux on the Android device, install the required tools and grant shared-storage access once:
+
+```bash
+pkg install openjdk-17 gradle android-tools
+termux-setup-storage
+export ANDROID_SDK_ROOT="$HOME/android-sdk" # point this at an installed Android SDK
+bash scripts/build_install.sh --install termux
+```
+
+The Termux target stages the verified APK under `Download` and opens Android's package installer; it does not bypass Android's install confirmation or attempt a silent install. If the Android SDK is not installed/configured in Termux, build on a workstation and then run `bash fixsnake-v2.sh /path/to/verified.apk` from Termux. Use `--offline` only when Gradle already has every required plugin and dependency cached; dependency resolution fails clearly rather than pretending an unavailable artifact is present. The runner does not invoke `overhaul_termux.sh` or any process-killing/cleanup script.
+
+## 7. Implementation Status, Local Services & Verification
+
+Sections 1–5 are design/specification text. They are **not** evidence that the code behaves as described:
+
+- **No Rust sources in this repository.** `Cargo.toml`, `proto/`, `contracts/` and `src/` do not exist here, so `needle-discord-metacog`, the Cilium policy (`:50051`) and the `cargo build --offline` steps in `overhaul_termux.sh` cannot be built or verified from this repo. `overhaul_termux.sh` also runs `pkill -9` against `cargo`/`rustc`/`lld`; run it only on a dedicated build device.
+- **Android app** (`com.aistudio.sy4eeg.vqkxmr`): `compileSdk 36`, `targetSdk 36`, `minSdk 24`. It declares no `INTERNET` permission, so network presets cannot reach the network from the APK. APK build and device testing require an environment with the Android SDK and Google Maven access (see section 6).
+
+### Local ODM server — default `http://127.0.0.1:8420`
+
+| Item | Behavior |
+| :--- | :--- |
+| `node server.cjs` | Serves `index.html` and `public/` only; loopback by default (`ODM_PORT`, `ODM_HOST`; non-loopback needs `ODM_ALLOW_LAN=1`). |
+| `GET /api/health` | Real checks (static root, ODM gate, preflight report); `200 ok` or `503 unhealthy`. |
+| `GET /api/state[?q=]` | Validated `.odm_runtime` content (`gate_status` `ON|OFF`, report schema `STEELS-ODM-TOPOLOGY-v1`); `503` with the reason when missing or invalid. |
+| `./odm_stack_ctl.sh STATUS\|ON\|OFF\|PREFLIGHT\|TEST\|RUN <cmd>` | `RUN` requires gate `ON` (exit 3 otherwise) and an allowlisted command. Outside Termux it reports `desktop_simulator`, `executed:false`. |
+| `scripts/deploy_termux_proot.sh [start\|stop\|status\|env]` | Detects Termux vs proot; reports ready only after `/api/health` answers. |
+
+### Verification
+
+```bash
+bash scripts/verify_and_package.sh            # shell/JS syntax, node tests, asset integrity, manifest policy
+bash scripts/verify_and_package.sh --android  # adds Gradle unit tests (needs Android SDK)
+```
+
+Documentation: [`docs/wiki.html`](./docs/wiki.html) / [`docs/wiki.pdf`](./docs/wiki.pdf).

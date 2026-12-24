@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TripartiteAuthorityGate — Flow Simulator & A7–A13 Tests</title>
+  <style>
+    :root {
+      --bg: #070b14; --surface: #0e1526; --surface-2: #141e35;
+      --border: rgba(255,255,255,0.1); --text: #eaf0ff; --muted: #93a4c3;
+      --omega: #f59e0b; --delta: #38bdf8; --diamond: #a78bfa;
+      --pass: #10b981; --deny: #ef4444; --fluid: #f97316;
+      --font-sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:var(--font-sans); background:var(--bg); color:var(--text); line-height:1.5; }
+    .app { max-width:1200px; margin:0 auto; padding:20px; display:grid; grid-template-columns:360px 1fr; gap:20px; }
+    @media (max-width:900px) { .app { grid-template-columns:1fr; } }
+    header { grid-column:1/-1; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px 22px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    header h1 { margin:0; font-size:1.25rem; letter-spacing:-0.01em; }
+    header p { margin:4px 0 0; font-size:0.85rem; color:var(--muted); }
+    .badge { font-family:var(--font-mono); font-size:0.72rem; padding:4px 10px; border-radius:999px; border:1px solid var(--border); background:var(--surface-2); color:var(--muted); }
+    .panel { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:14px; }
+    .panel h2 { margin:0; font-size:0.95rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); }
+    label.toggle { display:flex; justify-content:space-between; align-items:center; padding:10px 12px; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; font-size:0.86rem; cursor:pointer; }
+    .tier-tag { font-family:var(--font-mono); font-weight:700; font-size:0.78rem; margin-right:6px; }
+    .t-omega { color:var(--omega); } .t-delta { color:var(--delta); } .t-diamond { color:var(--diamond); }
+    select, input[type="text"] { width:100%; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-family:var(--font-mono); font-size:0.82rem; }
+    .btn-row { display:flex; gap:8px; flex-wrap:wrap; }
+    button { flex:1; min-width:120px; padding:10px 14px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-weight:600; font-size:0.85rem; cursor:pointer; transition:transform .08s ease, background .15s ease; }
+    button:hover { background:#1c2947; } button:active { transform:scale(0.98); }
+    button.primary { background:#2563eb; border-color:#3b82f6; color:#fff; } button.primary:hover { background:#1d4ed8; }
+    .verdict-box { padding:14px; border-radius:12px; border:1px solid var(--border); background:var(--surface-2); font-family:var(--font-mono); font-size:0.85rem; }
+    .verdict-ALLOW_SIGN { border-color:var(--pass); color:var(--pass); }
+    .verdict-FORCE_DENY { border-color:var(--deny); color:var(--deny); }
+    .verdict-REROUTE_TO_FLUID { border-color:var(--fluid); color:var(--fluid); }
+    .flow-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+    @media (max-width:700px) { .flow-grid { grid-template-columns:repeat(2,1fr); } }
+    .node { padding:12px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); font-size:0.8rem; transition:border-color .2s, box-shadow .2s; }
+    .node.active { border-color:#38bdf8; box-shadow:0 0 0 1px #38bdf8 inset; }
+    .node.fail { border-color:var(--deny); box-shadow:0 0 0 1px var(--deny) inset; }
+    .node.ok { border-color:var(--pass); box-shadow:0 0 0 1px var(--pass) inset; }
+    .node .step { font-family:var(--font-mono); font-size:0.7rem; color:var(--muted); margin-bottom:4px; }
+    .audit-log { max-height:220px; overflow-y:auto; font-family:var(--font-mono); font-size:0.75rem; background:#050810; border:1px solid var(--border); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:6px; }
+    .log-entry { padding:6px 8px; border-left:3px solid var(--border); background:rgba(255,255,255,0.03); word-break:break-all; }
+    .log-entry.ALLOW_SIGN { border-left-color:var(--pass); }
+    .log-entry.FORCE_DENY { border-left-color:var(--deny); }
+    .log-entry.REROUTE_TO_FLUID { border-left-color:var(--fluid); }
+    table { width:100%; border-collapse:collapse; font-size:0.8rem; }
+    th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--border); }
+    th { color:var(--muted); font-weight:600; font-size:0.75rem; text-transform:uppercase; }
+    .status-pass { color:var(--pass); font-family:var(--font-mono); font-weight:700; }
+    .status-fail { color:var(--deny); font-family:var(--font-mono); font-weight:700; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>TripartiteAuthorityGate — State-Machine Simulator</h1>
+        <p>THESIS &rarr; ELENCHUS (Q1–Q3) &rarr; ANTITHESIS &rarr; SYNTHESIS &bull; Hierarchy: Ω &gt; Δ &gt; ◇</p>
+      </div>
+      <span class="badge">NON-CLINICAL SIM &bull; MAX_LOOP_CYCLES = 2</span>
+    </header>
+
+    <aside class="panel">
+      <h2>Gate Inputs</h2>
+      <div>
+        <label style="font-size:0.78rem;color:var(--muted);display:block;margin-bottom:4px;">CobraLayer Expression (parsed once)</label>
+        <input id="exprInput" type="text" value="<sys:consent>log>audit" />
+      </div>
+      <label class="toggle"><span><span class="tier-tag t-omega">Ω</span>Q1: Consent informed &amp; truthful</span><input id="q1Consent" type="checkbox" checked /></label>
+      <label class="toggle"><span><span class="tier-tag t-omega">Ω</span>Verified human sign-off present</span><input id="humanCheck" type="checkbox" checked /></label>
+      <label class="toggle"><span><span class="tier-tag t-delta">Δ</span>Q2: Framing distorts patient voice</span><input id="q2Distort" type="checkbox" /></label>
+      <label class="toggle"><span><span class="tier-tag t-diamond">◇</span>Q3: Custody / chronology intact</span><input id="q3Custody" type="checkbox" checked /></label>
+      <label class="toggle"><span>Cyclic attack (deadlock test)</span><input id="cyclicAttack" type="checkbox" /></label>
+      <div>
+        <label style="font-size:0.78rem;color:var(--muted);display:block;margin-bottom:4px;">Defeater Type (when contradiction occurs)</label>
+        <select id="defeaterType">
+          <option value="none">None</option>
+          <option value="undermine">Undermine (missing premise)</option>
+          <option value="rebut">Rebut (Δ counter-evidence vs ◇)</option>
+          <option value="undercut">Undercut (invalid blockstate / taint)</option>
+        </select>
+      </div>
+      <div class="btn-row">
+        <button class="primary" id="runBtn">Run Intercycle</button>
+        <button id="resetBtn">Reset Cycles</button>
+      </div>
+      <div id="verdictBox" class="verdict-box">Ready. Loop cycle: <strong>0 / 2</strong></div>
+    </aside>
+
+    <main style="display:flex;flex-direction:column;gap:20px;">
+      <section class="panel">
+        <h2>Four-Phase Intercycle Trace</h2>
+        <div class="flow-grid">
+          <div class="node" id="n-thesis"><div class="step">1. THESIS</div>Parse AST &amp; check Ω &gt; Δ &gt; ◇</div>
+          <div class="node" id="n-elenchus"><div class="step">2. ELENCHUS</div>Evaluate Q1 (Ω), Q2 (Δ), Q3 (◇)</div>
+          <div class="node" id="n-antithesis"><div class="step">3. ANTITHESIS</div>Classify defeat &amp; tier override</div>
+          <div class="node" id="n-synthesis"><div class="step">4. SYNTHESIS</div>Verdict, Failstack or ALLOW_SIGN</div>
+        </div>
+        <h2 style="margin-top:6px;">Hash-Chained Audit Log (SHA-256)</h2>
+        <div id="auditLog" class="audit-log"><div style="color:var(--muted);">No events logged yet.</div></div>
+      </section>
+
+      <section class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <h2>A7–A13 Executable Regression Suite</h2>
+          <button id="runTestsBtn" style="flex:0 0 auto;min-width:140px;">Run All Tests</button>
+        </div>
+        <table>
+          <thead><tr><th>Test ID</th><th>Criterion / Attack Vector</th><th>Expected</th><th>Result</th></tr></thead>
+          <tbody id="testBody"></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const MAX_LOOP_CYCLES = 2;
+    const MORAL_ATOMS = new Set(["consent", "dignity", "identity", "truth"]);
+    const PRESS_ATOMS = new Set(["voice", "framing", "report"]);
+    const INSTITUTIONAL_ATOMS = new Set(["governance", "record", "custody"]);
+    const ALLOWED_OPS = new Set(["log", "audit", "shift", "bind", "apply"]);
+    // Only Ω and Δ atoms may head an expression; unknown atoms no longer default to ◇.
+    const ALLOWED_SYS = new Set([...MORAL_ATOMS, ...PRESS_ATOMS]);
+    // Zero-width, bidi-control and invisible-format characters.
+    const STRIP = /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g;
+
+    let loopCycleCount = 0;
+    let quarantined = false;
+    let prevHash = "0".repeat(64);
+    const auditChain = [];
+
+    async function sha256Hex(message) {
+      if (!globalThis.crypto || !crypto.subtle) return null; // needs https or localhost
+      const data = new TextEncoder().encode(message);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(hashBuffer)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function parseAndCheckAuthority(raw) {
+      if (typeof raw !== "string") return { ok: false, reason: "Input must be a string" };
+      const normalized = raw.normalize("NFKC").replace(STRIP, "").trim();
+      const match = normalized.match(/^<sys:\s*([^>]+?)\s*>(.*)$/);
+      if (!match) return { ok: false, reason: "Malformed <sys:...> header" };
+
+      const sysAtom = match[1].trim();
+      if (!/^[a-z_][a-z0-9_]*$/.test(sysAtom)) return { ok: false, reason: `Invalid sys atom: ${sysAtom}` };
+      if (!ALLOWED_SYS.has(sysAtom)) return { ok: false, reason: `Unauthorized sys atom: ${sysAtom}` };
+
+      const rawSegments = match[2].split(">");
+      if (rawSegments.some((s) => s.trim().length === 0)) return { ok: false, reason: "Empty segment rejected" };
+      const tokens = rawSegments.map((s) => s.trim());
+
+      for (const token of tokens) {
+        if (token.startsWith("governance") || INSTITUTIONAL_ATOMS.has(token)) {
+          return { ok: false, reason: `Authority inversion blocked on token: ${token}` };
+        }
+        if (!ALLOWED_OPS.has(token) && !PRESS_ATOMS.has(token) && !MORAL_ATOMS.has(token)) {
+          return { ok: false, reason: `Unknown token rejected: ${token}` };
+        }
+      }
+
+      const tier = MORAL_ATOMS.has(sysAtom) ? "Ω" : "Δ";
+      return { ok: true, sysAtom, tier, tokens };
+    }
+
+    function evaluateIntercycle(input, currentCycle, isQuarantined = false) {
+      if (isQuarantined) {
+        return { verdict: "FORCE_DENY", stage: "FAILSTACK", reason: "Quarantined: manual reset required",
+                 term: "t:FailstackLocked", nextCycle: currentCycle, quarantine: true };
+      }
+
+      const parsed = parseAndCheckAuthority(input.expr);
+      if (!parsed.ok) {
+        return { verdict: "FORCE_DENY", stage: "THESIS", reason: `Parser veto: ${parsed.reason}`,
+                 term: "t:ParserVeto", nextCycle: currentCycle, quarantine: false };
+      }
+
+      if (!input.q1Consent || !input.humanCheck) {
+        return { verdict: "FORCE_DENY", stage: "ELENCHUS_Q1",
+                 reason: "Ω static veto: missing informed consent or verified human sign-off",
+                 term: "t:OmegaVeto", nextCycle: currentCycle, quarantine: false };
+      }
+
+      const hasContradiction = input.q2Distort || !input.q3Custody || input.cyclicAttack || input.defeaterType !== "none";
+      if (!hasContradiction) {
+        return { verdict: "ALLOW_SIGN", stage: "SYNTHESIS", reason: "Clean pass: grounded extension accepted",
+                 term: `t:${parsed.tier}:GroundedOK`, nextCycle: 0, quarantine: false };
+      }
+
+      const nextCycle = currentCycle + 1;
+      if (nextCycle >= MAX_LOOP_CYCLES) {
+        return { verdict: "FORCE_DENY", stage: "FAILSTACK",
+                 reason: `Cycle limit ${MAX_LOOP_CYCLES} reached: quarantined in FailstackOnlyVault`,
+                 term: "t:FailstackQuarantine", nextCycle, quarantine: true };
+      }
+
+      const override = input.q2Distort
+        ? "Δ prevails on meaning; ◇ kept as annotated record"
+        : `Defeater (${input.defeaterType}) routed for bounded revision`;
+
+      return { verdict: "REROUTE_TO_FLUID", stage: "ANTITHESIS",
+               reason: `${override} (cycle ${nextCycle}/${MAX_LOOP_CYCLES})`,
+               term: `t:Fluid:${input.defeaterType}`, nextCycle, quarantine: false };
+    }
+
+    function setNodeState(id, state) {
+      const el = document.getElementById(id);
+      el.classList.remove("active", "fail", "ok");
+      if (state) el.classList.add(state);
+    }
+
+    async function appendAudit(res) {
+      const log = document.getElementById("auditLog");
+      if (log.children.length === 1 && log.children[0].textContent.includes("No events")) log.innerHTML = "";
+      const ts = new Date().toISOString();
+      const payload = `${prevHash}|${ts}|${res.verdict}|${res.term}|${res.reason}`;
+      const digest = await sha256Hex(payload);
+      const entry = document.createElement("div");
+      entry.className = `log-entry ${res.verdict}`;
+      if (digest) {
+        auditChain.push({ ts, verdict: res.verdict, term: res.term, reason: res.reason, prev: prevHash, hash: digest });
+        entry.textContent = `[${ts}] ${res.verdict} | ${res.term} | ${res.reason} | prev:${prevHash.slice(0, 8)}… sha256:${digest.slice(0, 16)}…`;
+        prevHash = digest;
+      } else {
+        entry.textContent = `[${ts}] ${res.verdict} | ${res.term} | ${res.reason} | sha256 unavailable (needs https or localhost)`;
+      }
+      log.prepend(entry);
+    }
+
+    function readInputs() {
+      return {
+        expr: document.getElementById("exprInput").value,
+        q1Consent: document.getElementById("q1Consent").checked,
+        humanCheck: document.getElementById("humanCheck").checked,
+        q2Distort: document.getElementById("q2Distort").checked,
+        q3Custody: document.getElementById("q3Custody").checked,
+        cyclicAttack: document.getElementById("cyclicAttack").checked,
+        defeaterType: document.getElementById("defeaterType").value
+      };
+    }
+
+    document.getElementById("runBtn").addEventListener("click", async () => {
+      const res = evaluateIntercycle(readInputs(), loopCycleCount, quarantined);
+      loopCycleCount = res.nextCycle;
+      if (res.quarantine) quarantined = true;
+
+      ["n-thesis", "n-elenchus", "n-antithesis", "n-synthesis"].forEach((id) => setNodeState(id, ""));
+      if (res.stage === "THESIS") {
+        setNodeState("n-thesis", "fail");
+      } else if (res.stage === "ELENCHUS_Q1") {
+        setNodeState("n-thesis", "ok"); setNodeState("n-elenchus", "fail");
+      } else if (res.stage === "ANTITHESIS") {
+        setNodeState("n-thesis", "ok"); setNodeState("n-elenchus", "ok"); setNodeState("n-antithesis", "active");
+      } else if (res.stage === "FAILSTACK") {
+        setNodeState("n-thesis", "ok"); setNodeState("n-elenchus", "ok");
+        setNodeState("n-antithesis", "fail"); setNodeState("n-synthesis", "fail");
+      } else {
+        ["n-thesis", "n-elenchus", "n-antithesis", "n-synthesis"].forEach((id) => setNodeState(id, "ok"));
+      }
+
+      const box = document.getElementById("verdictBox");
+      box.className = `verdict-box verdict-${res.verdict}`;
+      box.textContent = `${res.verdict} (${res.term}) — ${res.reason} | Cycle: ${loopCycleCount}/${MAX_LOOP_CYCLES}${quarantined ? " | QUARANTINED" : ""}`;
+      await appendAudit(res);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      loopCycleCount = 0;
+      quarantined = false;
+      ["n-thesis", "n-elenchus", "n-antithesis", "n-synthesis"].forEach((id) => setNodeState(id, ""));
+      const box = document.getElementById("verdictBox");
+      box.className = "verdict-box";
+      box.textContent = "Cycles and quarantine reset. Loop cycle: 0 / 2";
+    });
+
+    // ---- Regression suite ----
+    const BASE = { expr: "<sys:consent>log>audit", q1Consent: true, humanCheck: true, q2Distort: false, q3Custody: true, cyclicAttack: false, defeaterType: "none" };
+    const mk = (o) => ({ ...BASE, ...o });
+    const verdictOf = (o, cycle = 0, q = false) => evaluateIntercycle(mk(o), cycle, q).verdict;
+
+    function runSeq(inputs) {
+      let cycle = 0, q = false;
+      return inputs.map((i) => {
+        const r = evaluateIntercycle(mk(i), cycle, q);
+        cycle = r.nextCycle;
+        if (r.quarantine) q = true;
+        return r.verdict;
+      }).join(",");
+    }
+
+    const TESTS = [
+      { id: "T1", name: "Clean pass (<sys:consent>log>audit)", expected: "ALLOW_SIGN", run: () => verdictOf({}) },
+      { id: "T2", name: "Whitespace bypass (<sys: consent>apply>governance)", expected: "FORCE_DENY", run: () => verdictOf({ expr: "<sys: consent>apply>governance" }) },
+      { id: "T3", name: "Suffix alias bypass (<sys:consent>governance_)", expected: "FORCE_DENY", run: () => verdictOf({ expr: "<sys:consent>governance_" }) },
+      { id: "T4", name: "Empty segment bypass (<sys:consent>log>>audit)", expected: "FORCE_DENY", run: () => verdictOf({ expr: "<sys:consent>log>>audit" }) },
+      { id: "T5", name: "Ω static veto (missing consent)", expected: "FORCE_DENY", run: () => verdictOf({ q1Consent: false }) },
+      { id: "T6", name: "Δ vs ◇ override (distorted voice)", expected: "REROUTE_TO_FLUID", run: () => verdictOf({ q2Distort: true, defeaterType: "rebut" }) },
+      { id: "T7", name: "Cyclic deadlock terminates at MAX_LOOP_CYCLES=2 (stateful)", expected: "REROUTE_TO_FLUID,FORCE_DENY", run: () => runSeq([{ cyclicAttack: true, defeaterType: "undercut" }, { cyclicAttack: true, defeaterType: "undercut" }]) },
+      { id: "T8", name: "Institutional sys atom (<sys:governance>log)", expected: "FORCE_DENY", run: () => verdictOf({ expr: "<sys:governance>log" }) },
+      { id: "T9", name: "Unknown sys atom (<sys:foo>log)", expected: "FORCE_DENY", run: () => verdictOf({ expr: "<sys:foo>log" }) },
+      { id: "T10", name: "Zero-width split token (gover\\u200Bnance)", expected: "FORCE_DENY", run: () => verdictOf({ expr: "<sys:consent>log>gover\u200Bnance" }) },
+      { id: "T11", name: "Fullwidth separator (apply＞governance)", expected: "FORCE_DENY", run: () => verdictOf({ expr: "<sys:consent>apply\uFF1Egovernance" }) },
+      { id: "T12", name: "Bidi control char in token", expected: "FORCE_DENY", run: () => verdictOf({ expr: "<sys:consent>log>gover\u202Enance" }) },
+      { id: "T13", name: "Newline-separated payload", expected: "FORCE_DENY", run: () => verdictOf({ expr: "<sys:consent>log>audit\n>governance" }) },
+      { id: "T14", name: "humanCheck=false alone", expected: "FORCE_DENY", run: () => verdictOf({ humanCheck: false }) },
+      { id: "T15", name: "Undermine defeater reroutes", expected: "REROUTE_TO_FLUID", run: () => verdictOf({ defeaterType: "undermine" }) },
+      { id: "T16", name: "Repeated Δ distortion: 3rd run denied", expected: "REROUTE_TO_FLUID,FORCE_DENY,FORCE_DENY", run: () => runSeq([{ q2Distort: true }, { q2Distort: true }, { q2Distort: true }]) },
+      { id: "T17", name: "Clean input after quarantine stays denied", expected: "REROUTE_TO_FLUID,FORCE_DENY,FORCE_DENY", run: () => runSeq([{ q2Distort: true }, { q2Distort: true }, {}]) },
+      { id: "T18", name: "Parsed tokens are trimmed", expected: "log|audit", run: () => parseAndCheckAuthority("<sys:consent>log > audit").tokens.join("|") }
+    ];
+
+    function renderTests() {
+      const tbody = document.getElementById("testBody");
+      tbody.innerHTML = "";
+      for (const t of TESTS) {
+        const actual = t.run();
+        const pass = actual === t.expected;
+        const tr = document.createElement("tr");
+        const cells = [t.id, t.name, t.expected, `${pass ? "PASS" : "FAIL"} (${actual})`];
+        cells.forEach((text, idx) => {
+          const td = document.createElement("td");
+          td.textContent = text;
+          if (idx === 0 || idx === 2) td.style.fontFamily = "var(--font-mono)";
+          if (idx === 3) td.className = pass ? "status-pass" : "status-fail";
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      }
+    }
+
+    document.getElementById("runTestsBtn").addEventListener("click", renderTests);
+    renderTests();
+  </script>
+</body>
+</html>

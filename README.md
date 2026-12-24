@@ -1,26 +1,68 @@
-# SY4-EEG BlockMind & MetaEye-Void (`WWWH · U · S · S` // `LEX FORENSICA — CONTROL ROOM v8.0`)
+# L-EEG-Personal
 
-## Minimal Deploy Struct Instruction SET & Zero-Secret Offline Architecture
+Offline, zero-secret Android app and local control room for EEG-band visualisation (SY4-EEG BlockMind & MetaEye-Void). Everything runs on the device or on `127.0.0.1`; the APK declares no `INTERNET` permission.
 
-- **Core State Verdict**: `As state core (Verify:integrity_safe) == TRUE` (`HASH: c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3` · `GITHUB_OUT: NOTWRONG`)
-- **Zero-Secret / No API Key Policy**: `Intent Remove API KEY in Reverse As in Sat if Present -> Secret non-required for offline [no api key for this app in secret]`
-- **Autonomous Safe Execution**: `learn act as: if safe -> if (safe) { miscalculus = 0.000; sealed.has = true; mode = OFFLINE_DETERMINISTIC }`
-- **Unicircle Wrapper & Restart Check**: `Around Unicircl Wrapper In To Android @]default+important -> stay able altoOS[[` · `Unicirc wrap&update -> "Restart" - check == PASS`
+**Feature map:** [docs/features/index.html](./docs/features/index.html) ([PDF](./docs/features/index.pdf)) is an interactive, searchable map of every feature.
 
-### Struct Instruction SET (`ISA_01` – `ISA_11`)
+## Current state
 
-| Opcode | Mnemonic | Struct Instruction Rule | Verification Outcome |
-| :--- | :--- | :--- | :--- |
-| **`ISA_01`** | `RM_MAX_DEP` | Remove MAX dependency (`firebase-bom`, `firebase-ai`, `firebase-appcheck`, `secrets-gradle-plugin`, `ksp`) | **PASS** — Minimal local Jetpack Compose + materialized Room `_Impl` + GLSL |
-| **`ISA_02`** | `REV_SAT_NO_KEY` | `Intent Remove API KEY in Reverse As in Sat if Present` (`[no api key for this app in secret]`) | **PASS** — `configureOfflineZeroSecretIntentGuard` strips inbound `api_key`/`secret` extras |
-| **`ISA_03`** | `LEARN_ACT_SAFE` | `learn act as: if safe` (`if (safe) { miscalculus = 0.000; sealed.has = true; }`) | **PASS** — Deterministic 512×512 local procedural synthesis (`O(s) = 1.000`) |
-| **`ISA_04`** | `VERIFY_INT_SAFE` | `As state core (Verify:integrity_safe)` — Precisely Verify Integrity (`SHA-256` + `AES-256-GCM hashFact`) | **PASS** — `A1–A13` (`13/13 = 100%`) + `10/10` Placeholder SSOT Sync |
-| **`ISA_05`** | `UNICIRC_RESTART` | `Unicirc wrap&update` → `"Restart" - check` (`@]default+important ⇄ altoOS[[`) | **PASS** — `[scancheck-ready-set-deploy]` local-only deploy verified |
-| **`ISA_06`** | `AUTO_SELECT_IF_NEEDED` | `Imply ADD auto-select feature as: if needed` — Auto-selects Target Media, Metallurgia Alloy & Pipeline Stage | **PASS** — Deterministic auto-select across `FLOPPY14.IMG` / `APK_2684.BIN` / `OS_RPI4.ISO` / `DEV_OFFS.HTM` |
-| **`ISA_07`** | `FORCE_DENY_OUTSTMT` | `Separate If Loadstate Fails - Lex Forensica verify:Outstatement(only_if rule unknown-knownable fail) Force-deny until last result testing` | **PASS** — Failed `Loadstate` quarantined to `FailstackOnlyVault`; `Outstatement` force-denied until `[4/4] Last Result Testing == PASS` |
-| **`ISA_08`** | `SELF_ATTACK_PROOF` | `attack yourself and present verify why is it safe` — 5-Vector Red-Team Self-Attack Audit | **PASS** — `5/5` Attacks Repelled (`Reverse-SAT No-Key`, `OOV Quarantine`, `Failstack + Force-Deny`, `O(2^(m+n)) K-Gate`, `127.0.0.1 Airgap`) |
-| **`ISA_09`** | `APHANTASIA_REMEDY` | Articulate existing rigidity & counter global aphantasia — Visual-Spatial Mind's-Eye Prosthesis | **PASS** — Distinguishes Protective Axiom Rigidity (`Ω > Δ > ◈`) from Institutional Calcification (`A1–A6`) via live 60 FPS geometric-sonic rings |
-| **`ISA_10`** | `OPT_FAIL_ADEQUATE` | `Optimal-&-Fail-Adequate-"Perfect"-(logic worse unknown)` — Bounded Resilience under Worst-Case Unknown Logic | **PASS** — `Optimal(O(s)=1.000) ⊕ Fail-Adequate(FailstackOnlyVault + Force-Deny)` guarantees `"Perfect"` bounded safety |
-| **`ISA_11`** | `AS_IF_EQ_DYNAMIC` | `as if eqution dynamic` — $\mathcal{E}_{\text{As-If}}(t) = \alpha(t)\cdot\text{Optimal}(t) \oplus (1-\alpha(t))\cdot\text{FailAdequate}(t) \equiv \text{"Perfect"}(t)$ | **PASS** — 60 Hz conservation law ($d\mathcal{E}/dt = 0$) shifts load between `Optimal` and `FailstackOnlyVault` without drift |
+| Area | Status |
+| :-- | :-- |
+| Android app (Jetpack Compose, Room, GLSL) | compileSdk/targetSdk 36, minSdk 24, Gradle 9.3.1, AGP 9.1.1, JDK 17+ (CI uses 21) |
+| Offline policy | No API keys, no Firebase, no root; inbound `api_key`/`secret`/`token`/`password` extras stripped |
+| Local ODM server | `node server.cjs` on `127.0.0.1:8420` (`/api/health`, `/api/state`) |
+| Telegram bridge | Off by default; read-only `/health` and `/status` |
+| CI | `.github/workflows/android.yml` (build, unit test, seal, emulator install) and `.github/workflows/readme-watch.yml` (README checks) |
 
-See [`README.MD`](./README.MD) and [`SECURITY.md`](./SECURITY.md) for the complete **Lex Forensica Baselina**, **Control Room v8.0**, **I-X-O Forensic Tensor**, **Covert Gates (`≤ 1.67×` area, `< 10%` channel doping) + K-Gate Lock ($\mathcal{O}(2^{m+n})$ SAT resistance)**, and **`overhaul_termux.sh`** (`needle-discord-metacog`) specification.
+## Visual Engine Spotlight
+
+**SY4-EEG Hex-Reflex & AGSL Chromatic Engine** (`shader/AxiomShaders.kt`, `ui/components/GlslViewport.kt`, `ui/components/ShaderEffectModifier.kt`)
+
+- Four GLSL shader presets: Hex-Reflex Tunnel, Mandelbulb (~power 8), 3D Voronoi Lattice, and Crystal Neural.
+- Compose Canvas viewport with orbital touch camera, Core Tension harmonic strings, and an open-aperture Cant O-Ring.
+- Hardware AGSL `RuntimeShader` distortion (shear, barrel warp, RGB split) on Android 13+ (API 33+), with Canvas overlay fallback on API 24–32.
+- Standalone interactive WebGL Crystal Neural visualization: [`docs/crystal-neural.html`](docs/crystal-neural.html) ([PDF](docs/crystal-neural.pdf), static controls summary).
+
+## Safety model
+
+- **Tripartite Authority Gate** ranks Moral (Ω) over Press/Media (Δ) over Institutional (◈). A static veto or missing human check gives `FORCE_DENY`; a clean pass gives `ALLOW_SIGN`.
+- **Shield-Lowstack Policy** checks local paths, optional egress (off by default, https only, allowlisted) and inbound intents. All planes and the gate must pass.
+- **Failstack**: a failed loadstate is quarantined and the outstatement stays denied until last-result tests pass.
+- **Integrity**: SHA-256 and AES-256-GCM hashFact, with a parity manifest in the wiki.
+
+## Quick start
+
+```bash
+node server.cjs                          # serves index.html and public/ on 127.0.0.1:8420
+curl http://127.0.0.1:8420/api/health    # 200 ok or 503 unhealthy
+./odm_stack_ctl.sh STATUS                # STATUS | ON | OFF | PREFLIGHT | TEST | RUN <cmd>
+```
+
+`RUN` needs the gate `ON` and an allowlisted command. Outside Termux the wrapper only simulates. A non-loopback `ODM_HOST` is refused unless `ODM_ALLOW_LAN=1`.
+
+## Build and install
+
+```bash
+bash scripts/build_install.sh --check-only          # resolve dependencies
+bash scripts/build_install.sh --tests               # unit tests + debug APK
+bash scripts/build_install.sh --install adb         # or --install termux
+bash scripts/verify_and_package.sh [--android]      # syntax, node tests, asset integrity, manifest policy
+bash scripts/android_dev.sh all                     # what CI runs
+```
+
+Release builds need `KEYSTORE_PATH`, `STORE_PASSWORD` and `KEY_PASSWORD` from the environment; never commit them. Termux and proot deploys use `scripts/deploy_termux_proot.sh [start|stop|status|env]`.
+
+## Documentation
+
+- [Wiki home](./docs/index.html) ([PDF](./docs/index.pdf)) (multi-page, hosted on GitHub Pages), [single-page wiki](./docs/wiki.html) (offline), [PDF](./docs/wiki.pdf) and [Markdown source](./docs/SHIELD_LOWSTACK_WIKI.md)
+- [Local deploy](./docs/LOCAL_DEPLOY.md) and [deploy/README.md](./deploy/README.md)
+- [Glossary](./docs/GLOSSARY.md) of project terms
+- [Full specification](./SPECIFICATION.md) and [SECURITY.md](./SECURITY.md)
+- [Terms](./TERMS_AND_CONDITIONS.md) and [Code of conduct](./CODE_OF_CONDUCT.md)
+
+## Requesting features
+
+1. Open an issue with the **Feature request** form; it applies the `computer` label.
+2. The daily 8:00 run builds the request on its own `feat/issue-<n>-...` branch and opens a pull request that closes the issue.
+3. The owner reviews the pull request and merges it.
+4. Logs: the run comments on the issue with the pull request link, and the README watch check logs are in the pull request's **Checks** tab under [Actions](../../actions).
