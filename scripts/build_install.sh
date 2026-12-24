@@ -145,8 +145,20 @@ JAVA_VERSION="$(java -version 2>&1 | sed -n '1s/.*version "\([0-9]*\).*/\1/p')"
 SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
 [[ -n "$SDK_ROOT" && -d "$SDK_ROOT" ]] ||
   fail "Android SDK not found. Set ANDROID_SDK_ROOT (or ANDROID_HOME) to an installed SDK."
-[[ -f "$SDK_ROOT/platforms/android-36/android.jar" ]] ||
-  fail "Android API 36 is missing. Install platforms;android-36 with sdkmanager."
+# compileSdk is Android 36 with minorApiLevel 1. Android SDK installs this as
+# platforms/android-36.1; accept that exact platform and the older android-36
+# directory for compatible SDK layouts.
+ANDROID_PLATFORM_JAR=""
+for candidate in \
+  "$SDK_ROOT/platforms/android-36.1/android.jar" \
+  "$SDK_ROOT/platforms/android-36/android.jar"; do
+  if [[ -f "$candidate" ]]; then
+    ANDROID_PLATFORM_JAR="$candidate"
+    break
+  fi
+done
+[[ -n "$ANDROID_PLATFORM_JAR" ]] ||
+  fail "Android API 36.1 is missing. Install platforms;android-36.1 with sdkmanager."
 if [[ "$INSTALL_TARGET" == "adb" ]]; then
   command -v adb >/dev/null 2>&1 || fail "adb is required for --install adb."
 fi
