@@ -2,7 +2,7 @@
 
 Offline, zero-secret Android app and local control room for EEG-band visualisation (SY4-EEG BlockMind & MetaEye-Void). Everything runs on the device or on `127.0.0.1`; the APK declares no `INTERNET` permission.
 
-**Feature map:** [docs/features/index.html](./docs/features/index.html) is an interactive, searchable map of every feature.
+**Feature map:** [docs/features/index.html](./docs/features/index.html) ([PDF](./docs/features/index.pdf)) is an interactive, searchable map of every feature.
 
 ## Current state
 
@@ -21,7 +21,7 @@ Offline, zero-secret Android app and local control room for EEG-band visualisati
 - Four GLSL shader presets: Hex-Reflex Tunnel, Mandelbulb (~power 8), 3D Voronoi Lattice, and Crystal Neural.
 - Compose Canvas viewport with orbital touch camera, Core Tension harmonic strings, and an open-aperture Cant O-Ring.
 - Hardware AGSL `RuntimeShader` distortion (shear, barrel warp, RGB split) on Android 13+ (API 33+), with Canvas overlay fallback on API 24–32.
-- Standalone interactive WebGL Crystal Neural visualization: [`docs/crystal-neural.html`](docs/crystal-neural.html).
+- Standalone interactive WebGL Crystal Neural visualization: [`docs/crystal-neural.html`](docs/crystal-neural.html) ([PDF](docs/crystal-neural.pdf), static controls summary).
 
 ## Safety model
 
@@ -54,7 +54,7 @@ Release builds need `KEYSTORE_PATH`, `STORE_PASSWORD` and `KEY_PASSWORD` from th
 
 ## Documentation
 
-- [Wiki home](./docs/index.html) (multi-page, hosted on GitHub Pages), [single-page wiki](./docs/wiki.html) (offline), [PDF](./docs/wiki.pdf) and [Markdown source](./docs/SHIELD_LOWSTACK_WIKI.md)
+- [Wiki home](./docs/index.html) ([PDF](./docs/index.pdf)) (multi-page, hosted on GitHub Pages), [single-page wiki](./docs/wiki.html) (offline), [PDF](./docs/wiki.pdf) and [Markdown source](./docs/SHIELD_LOWSTACK_WIKI.md)
 - [Local deploy](./docs/LOCAL_DEPLOY.md) and [deploy/README.md](./deploy/README.md)
 - [Glossary](./docs/GLOSSARY.md) of project terms
 - [Full specification](./SPECIFICATION.md) and [SECURITY.md](./SECURITY.md)
