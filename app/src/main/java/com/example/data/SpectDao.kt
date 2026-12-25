@@ -114,10 +114,9 @@ interface SpectDao {
 }
 
 /**
- * Alias interface for callers referencing SpectRoomDao or SpectRoomTelemetryDao directly.
+ * Aliases for callers referencing SpectRoomDao or SpectRoomTelemetryDao directly.
+ * These are typealiases, not separate @Dao interfaces, so only one generated
+ * SpectDao_Impl contains the query code.
  */
-@Dao
-interface SpectRoomDao : SpectDao
-
-@Dao
-interface SpectRoomTelemetryDao : SpectDao
+typealias SpectRoomDao = SpectDao
+typealias SpectRoomTelemetryDao = SpectDao
