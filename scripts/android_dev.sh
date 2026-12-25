@@ -52,7 +52,8 @@ install_apk() {
   local abi apk
   abi="$(adb shell getprop ro.product.cpu.abi | tr -d '\r')"
   apk="$(ls "$APK_DIR"/*"$abi"*-debug.apk 2>/dev/null | head -1 || true)"
-  [[ -n "$apk" ]] || apk="$(ls "$APK_DIR"/*universal*.apk | head -1)"
+  [[ -n "$apk" ]] || apk="$(ls "$APK_DIR"/*universal*.apk 2>/dev/null | head -1 || true)"
+  [[ -n "$apk" ]] || { echo "No APK matches ABI '$abi' and no universal APK found in $APK_DIR" >&2; exit 1; }
   adb install -r "$apk"
 }
 
